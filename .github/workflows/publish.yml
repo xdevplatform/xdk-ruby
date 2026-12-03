@@ -1,0 +1,88 @@
+name: Publish to RubyGems
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/xdk/version.rb'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    outputs:
+      should_publish: ${{ steps.check.outputs.should_publish }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check version change
+        id: check
+        run: |
+          VERSION=$(perl -ne 'print $1 if /^\s*VERSION\s*=\s*"([^"]+)"/' lib/xdk/version.rb)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git show HEAD~1:lib/xdk/version.rb > /tmp/old_version.rb 2>/dev/null || {
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+
+          OLD_VERSION=$(perl -ne 'print $1 if /^\s*VERSION\s*=\s*"([^"]+)"/' /tmp/old_version.rb || echo "")
+          if [ "$VERSION" != "$OLD_VERSION" ]; then
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    needs: check-version
+    if: needs.check-version.outputs.should_publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - name: Run tests
+        run: bundle exec rake test
+
+      - name: Build gem
+        run: |
+          gem build xdk.gemspec
+          ls -lh xdk-*.gem
+
+      - name: Configure RubyGems credentials (OIDC trusted publisher)
+        uses: rubygems/configure-rubygems-credentials@v2.2.0
+        with:
+          owner: ${{ vars.RUBYGEMS_OWNER }}
+
+      - name: Push to RubyGems
+        run: gem push xdk-${{ needs.check-version.outputs.version }}.gem
+
+      - name: Create tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "v${{ needs.check-version.outputs.version }}" -m "v${{ needs.check-version.outputs.version }}" || true
+          git push origin "v${{ needs.check-version.outputs.version }}" || true
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.check-version.outputs.version }}
+          generate_release_notes: true
+          files: xdk-*.gem

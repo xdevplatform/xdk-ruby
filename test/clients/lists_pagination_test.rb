@@ -7,7 +7,7 @@ require_relative "../test_helper"
 
 class ListsPaginationTest < Minitest::Test
   
-  def test_paginate_get_posts
+  def test_paginate_get_members
     item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
     page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
     page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
@@ -28,7 +28,7 @@ class ListsPaginationTest < Minitest::Test
     
     
 
-    pages = client.lists.get_posts(**kwargs).take(5)
+    pages = client.lists.get_members(**kwargs).take(5)
     assert_equal 2, pages.length
     assert_equal 2, adapter.requests.length
     
@@ -65,7 +65,7 @@ class ListsPaginationTest < Minitest::Test
     
   end
   
-  def test_paginate_get_members
+  def test_paginate_get_posts
     item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
     page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
     page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
@@ -86,7 +86,7 @@ class ListsPaginationTest < Minitest::Test
     
     
 
-    pages = client.lists.get_members(**kwargs).take(5)
+    pages = client.lists.get_posts(**kwargs).take(5)
     assert_equal 2, pages.length
     assert_equal 2, adapter.requests.length
     

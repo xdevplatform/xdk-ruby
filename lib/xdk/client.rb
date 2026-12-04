@@ -11,55 +11,55 @@ module Xdk
   class Client
     WRITE_METHODS = %w[POST PUT DELETE PATCH].freeze
 
-    attr_reader :base_url, :bearer_token, :oauth2_auth, :auth, :http_client
-    
-    attr_reader :bots
-    
-    attr_reader :connections
-    
-    attr_reader :usage
-    
-    attr_reader :trends
-    
-    attr_reader :communities
-    
-    attr_reader :spaces
-    
-    attr_reader :calls
-    
-    attr_reader :community_notes
-    
-    attr_reader :webhooks
-    
-    attr_reader :lists
-    
-    attr_reader :broadcasts
+    attr_reader :base_url, :bearer_token, :oauth2_auth, :auth, :http_client, :api_minor_version
     
     attr_reader :media
     
-    attr_reader :account_activity
-    
-    attr_reader :activity
-    
-    attr_reader :users
-    
-    attr_reader :chat
-    
-    attr_reader :account
-    
-    attr_reader :direct_messages
-    
-    attr_reader :general
+    attr_reader :spaces
     
     attr_reader :posts
     
-    attr_reader :stream
+    attr_reader :webhooks
     
-    attr_reader :compliance
+    attr_reader :usage
+    
+    attr_reader :account
+    
+    attr_reader :calls
+    
+    attr_reader :trends
+    
+    attr_reader :account_activity
+    
+    attr_reader :bots
+    
+    attr_reader :chat
+    
+    attr_reader :community_notes
+    
+    attr_reader :users
+    
+    attr_reader :connections
+    
+    attr_reader :broadcasts
+    
+    attr_reader :news
     
     attr_reader :articles
     
-    attr_reader :news
+    attr_reader :lists
+    
+    attr_reader :stream
+    
+    attr_reader :activity
+    
+    attr_reader :communities
+    
+    attr_reader :direct_messages
+    
+    attr_reader :compliance
+    
+    attr_reader :general
     
 
     def initialize(
@@ -77,11 +77,13 @@ module Xdk
       timeout: nil,
       max_retries: 0,
       retry_backoff: 0.5,
+      api_minor_version: nil,
       http_adapter: nil
     )
       @base_url = base_url.chomp("/")
       @bearer_token = bearer_token
       @auth = auth
+      @api_minor_version = api_minor_version.nil? ? nil : api_minor_version.to_s
       @http_client = HttpClient.new(
         timeout: timeout,
         max_retries: max_retries,
@@ -112,53 +114,53 @@ module Xdk
       end
 
       
-      @bots = Clients::BotsClient.new(self)
-      
-      @connections = Clients::ConnectionsClient.new(self)
-      
-      @usage = Clients::UsageClient.new(self)
-      
-      @trends = Clients::TrendsClient.new(self)
-      
-      @communities = Clients::CommunitiesClient.new(self)
+      @media = Clients::MediaClient.new(self)
       
       @spaces = Clients::SpacesClient.new(self)
       
-      @calls = Clients::CallsClient.new(self)
-      
-      @community_notes = Clients::CommunityNotesClient.new(self)
+      @posts = Clients::PostsClient.new(self)
       
       @webhooks = Clients::WebhooksClient.new(self)
       
-      @lists = Clients::ListsClient.new(self)
-      
-      @broadcasts = Clients::BroadcastsClient.new(self)
-      
-      @media = Clients::MediaClient.new(self)
-      
-      @account_activity = Clients::AccountActivityClient.new(self)
-      
-      @activity = Clients::ActivityClient.new(self)
-      
-      @users = Clients::UsersClient.new(self)
-      
-      @chat = Clients::ChatClient.new(self)
+      @usage = Clients::UsageClient.new(self)
       
       @account = Clients::AccountClient.new(self)
       
-      @direct_messages = Clients::DirectMessagesClient.new(self)
+      @calls = Clients::CallsClient.new(self)
       
-      @general = Clients::GeneralClient.new(self)
+      @trends = Clients::TrendsClient.new(self)
       
-      @posts = Clients::PostsClient.new(self)
+      @account_activity = Clients::AccountActivityClient.new(self)
       
-      @stream = Clients::StreamClient.new(self)
+      @bots = Clients::BotsClient.new(self)
       
-      @compliance = Clients::ComplianceClient.new(self)
+      @chat = Clients::ChatClient.new(self)
+      
+      @community_notes = Clients::CommunityNotesClient.new(self)
+      
+      @users = Clients::UsersClient.new(self)
+      
+      @connections = Clients::ConnectionsClient.new(self)
+      
+      @broadcasts = Clients::BroadcastsClient.new(self)
+      
+      @news = Clients::NewsClient.new(self)
       
       @articles = Clients::ArticlesClient.new(self)
       
-      @news = Clients::NewsClient.new(self)
+      @lists = Clients::ListsClient.new(self)
+      
+      @stream = Clients::StreamClient.new(self)
+      
+      @activity = Clients::ActivityClient.new(self)
+      
+      @communities = Clients::CommunitiesClient.new(self)
+      
+      @direct_messages = Clients::DirectMessagesClient.new(self)
+      
+      @compliance = Clients::ComplianceClient.new(self)
+      
+      @general = Clients::GeneralClient.new(self)
       
     end
 
@@ -260,6 +262,10 @@ module Xdk
     # Build fresh request headers (including Authorization) for one attempt.
     def build_auth_headers(selected_auth, http_method:, url:, query:, base_headers:)
       headers = base_headers.dup
+      if @api_minor_version && !@api_minor_version.empty? &&
+         headers.keys.none? { |k| k.to_s.casecmp?("x-api-minor-version") }
+        headers["x-api-minor-version"] = @api_minor_version
+      end
       case selected_auth
       when :oauth1
         full_url = @http_client.append_query(url, query)

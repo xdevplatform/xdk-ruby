@@ -8,9 +8,39 @@ require_relative "../test_helper"
 class WebhooksContractsTest < Minitest::Test
   
   
-  def test_contract_create_webhook_replay_job
+  def test_contract_get
     
-    mock_json = "{\"data\":{\"created_at\":\"test_value\",\"job_id\":\"test_value\"}}"
+    mock_json = "{\"data\":[{\"created_at\":\"test_value\",\"id\":\"1234567890\",\"url\":\"test_value\",\"valid\":true}],\"meta\":{\"result_count\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+
+    result = client.webhooks.get(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/webhooks"
+  end
+  
+  
+  
+  def test_contract_create
+    
+    mock_json = "{\"data\":{\"created_at\":\"test_value\",\"id\":\"1234567890\",\"url\":\"test_value\",\"valid\":true}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -25,11 +55,11 @@ class WebhooksContractsTest < Minitest::Test
     
     
     
-    kwargs[:body] = JSON.parse("{\"from_date\":\"test_value\",\"to_date\":\"test_value\",\"webhook_id\":\"test_value\"}")
+    kwargs[:body] = JSON.parse("{\"url\":\"test_value\"}")
     
     
 
-    result = client.webhooks.create_webhook_replay_job(**kwargs)
+    result = client.webhooks.create(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -37,7 +67,7 @@ class WebhooksContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/webhooks/replay"
+    assert_includes adapter.requests.first[:url], "/2/webhooks"
   end
   
   
@@ -106,6 +136,40 @@ class WebhooksContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "DELETE", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/tweets/search/webhooks/"
+  end
+  
+  
+  
+  def test_contract_create_webhook_replay_job
+    
+    mock_json = "{\"data\":{\"created_at\":\"test_value\",\"job_id\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"from_date\":\"test_value\",\"to_date\":\"test_value\",\"webhook_id\":\"test_value\"}")
+    
+    
+
+    result = client.webhooks.create_webhook_replay_job(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/webhooks/replay"
   end
   
   
@@ -204,70 +268,6 @@ class WebhooksContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/tweets/search/webhooks"
-  end
-  
-  
-  
-  def test_contract_get
-    
-    mock_json = "{\"data\":[{\"created_at\":\"test_value\",\"id\":\"1234567890\",\"url\":\"test_value\",\"valid\":true}],\"meta\":{\"result_count\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-
-    result = client.webhooks.get(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/webhooks"
-  end
-  
-  
-  
-  def test_contract_create
-    
-    mock_json = "{\"data\":{\"created_at\":\"test_value\",\"id\":\"1234567890\",\"url\":\"test_value\",\"valid\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"url\":\"test_value\"}")
-    
-    
-
-    result = client.webhooks.create(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/webhooks"
   end
   
   

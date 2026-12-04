@@ -13,47 +13,40 @@ module Xdk
         @client = client
       end
 
-      # Get Bots
-      def get(user_fields: nil, expansions: nil, post_fields: nil)
-        path = +"/2/bots"
+      # Update Bot
+      def update_bot(id:, body:)
+        path = +"/2/bots/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
-        end
 
         headers = {}
         @client.execute_request(
-          method: "GET",
+          method: "PUT",
           path: path,
           schemes: ["BearerToken"],
           query: query,
           headers: headers,
+          body: body,
+          binary_request: false,
           binary_response: false
         )
       end
 
-      # Create a Bot
-      def create_bot(body:)
-        path = +"/2/bots"
+      # Delete Bot
+      def delete_bot(id:)
+        path = +"/2/bots/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "POST",
+          method: "DELETE",
           path: path,
           schemes: ["BearerToken", "OAuth2UserToken"],
           query: query,
           headers: headers,
-          body: body,
-          binary_request: false,
           binary_response: false
         )
       end
@@ -96,40 +89,47 @@ module Xdk
         )
       end
 
-      # Update Bot
-      def update_bot(id:, body:)
-        path = +"/2/bots/{id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+      # Get Bots
+      def get(user_fields: nil, expansions: nil, post_fields: nil)
+        path = +"/2/bots"
 
         query = {}
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
+        end
 
         headers = {}
         @client.execute_request(
-          method: "PUT",
+          method: "GET",
           path: path,
           schemes: ["BearerToken"],
           query: query,
           headers: headers,
-          body: body,
-          binary_request: false,
           binary_response: false
         )
       end
 
-      # Delete Bot
-      def delete_bot(id:)
-        path = +"/2/bots/{id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+      # Create a Bot
+      def create_bot(body:)
+        path = +"/2/bots"
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "DELETE",
+          method: "POST",
           path: path,
           schemes: ["BearerToken", "OAuth2UserToken"],
           query: query,
           headers: headers,
+          body: body,
+          binary_request: false,
           binary_response: false
         )
       end

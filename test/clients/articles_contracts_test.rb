@@ -8,40 +8,6 @@ require_relative "../test_helper"
 class ArticlesContractsTest < Minitest::Test
   
   
-  def test_contract_article_publish
-    
-    mock_json = "{\"data\":{\"post_id\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:article_id] = "test_article_id"
-    
-    
-    
-
-    result = client.articles.article_publish(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/articles/"
-  end
-  
-  
-  
   def test_contract_article_create_draft
     
     mock_json = "{\"data\":{\"id\":\"1234567890\",\"title\":\"test_value\"}}"
@@ -72,6 +38,40 @@ class ArticlesContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/articles/draft"
+  end
+  
+  
+  
+  def test_contract_article_publish
+    
+    mock_json = "{\"data\":{\"post_id\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:article_id] = "test_article_id"
+    
+    
+    
+
+    result = client.articles.article_publish(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/articles/"
   end
   
   

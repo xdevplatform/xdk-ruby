@@ -52,34 +52,15 @@ module Xdk
         )
       end
 
-      # Create Stream Link
-      def create_stream_link(webhook_id:)
-        path = +"/2/tweets/search/webhooks/{webhook_id}"
-        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
+      # Get Stream Links
+      def get_stream_links()
+        path = +"/2/tweets/search/webhooks"
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Delete Stream Link
-      def delete_stream_link(webhook_id:)
-        path = +"/2/tweets/search/webhooks/{webhook_id}"
-        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
+          method: "GET",
           path: path,
           schemes: ["BearerToken"],
           query: query,
@@ -143,15 +124,34 @@ module Xdk
         )
       end
 
-      # Get Stream Links
-      def get_stream_links()
-        path = +"/2/tweets/search/webhooks"
+      # Create Stream Link
+      def create_stream_link(webhook_id:)
+        path = +"/2/tweets/search/webhooks/{webhook_id}"
+        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "GET",
+          method: "POST",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Delete Stream Link
+      def delete_stream_link(webhook_id:)
+        path = +"/2/tweets/search/webhooks/{webhook_id}"
+        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
           path: path,
           schemes: ["BearerToken"],
           query: query,

@@ -74,67 +74,6 @@ module Xdk
         block ? enum.each(&block) : enum
       end
 
-      # Download DM Media
-      def dm_conversations_media_download(dm_id:, media_id:, resource_id:)
-        path = +"/2/dm_conversations/media/{dm_id}/{media_id}/{resource_id}"
-        path.gsub!("{dm_id}", URI.encode_www_form_component(dm_id.to_s))
-        path.gsub!("{media_id}", URI.encode_www_form_component(media_id.to_s))
-        path.gsub!("{resource_id}", URI.encode_www_form_component(resource_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: true
-        )
-      end
-
-      # Get DM Events by Participant ID
-      def get_events_by_participant_id(participant_id:, max_results: nil, pagination_token: nil, event_types: nil, dm_event_fields: nil, expansions: nil, user_fields: nil, post_fields: nil, media_fields: nil, &block)
-        path = +"/2/dm_conversations/with/{participant_id}/dm_events"
-        path.gsub!("{participant_id}", URI.encode_www_form_component(participant_id.to_s))
-
-        query = {}
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless event_types.nil?
-          query["event_types"] = event_types.is_a?(Array) ? event_types.map(&:to_s).join(",") : event_types.to_s
-        end
-        unless dm_event_fields.nil?
-          query["dm_event.fields"] = dm_event_fields.is_a?(Array) ? dm_event_fields.map(&:to_s).join(",") : dm_event_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
-        end
-        unless media_fields.nil?
-          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
-      end
-
       # Get DM Event by ID
       def get_events_by_id(event_id:, dm_event_fields: nil, expansions: nil, user_fields: nil, post_fields: nil, media_fields: nil)
         path = +"/2/dm_events/{event_id}"
@@ -186,10 +125,9 @@ module Xdk
         )
       end
 
-      # Create DM Message by Participant ID
-      def create_by_participant_id(participant_id:, body:)
-        path = +"/2/dm_conversations/with/{participant_id}/messages"
-        path.gsub!("{participant_id}", URI.encode_www_form_component(participant_id.to_s))
+      # Create DM Conversation
+      def create_conversation(body:)
+        path = +"/2/dm_conversations"
 
         query = {}
 
@@ -203,6 +141,67 @@ module Xdk
           body: body,
           binary_request: false,
           binary_response: false
+        )
+      end
+
+      # Get DM Events by Participant ID
+      def get_events_by_participant_id(participant_id:, max_results: nil, pagination_token: nil, event_types: nil, dm_event_fields: nil, expansions: nil, user_fields: nil, post_fields: nil, media_fields: nil, &block)
+        path = +"/2/dm_conversations/with/{participant_id}/dm_events"
+        path.gsub!("{participant_id}", URI.encode_www_form_component(participant_id.to_s))
+
+        query = {}
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless event_types.nil?
+          query["event_types"] = event_types.is_a?(Array) ? event_types.map(&:to_s).join(",") : event_types.to_s
+        end
+        unless dm_event_fields.nil?
+          query["dm_event.fields"] = dm_event_fields.is_a?(Array) ? dm_event_fields.map(&:to_s).join(",") : dm_event_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
+        end
+        unless media_fields.nil?
+          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
+      end
+
+      # Download DM Media
+      def dm_conversations_media_download(dm_id:, media_id:, resource_id:)
+        path = +"/2/dm_conversations/media/{dm_id}/{media_id}/{resource_id}"
+        path.gsub!("{dm_id}", URI.encode_www_form_component(dm_id.to_s))
+        path.gsub!("{media_id}", URI.encode_www_form_component(media_id.to_s))
+        path.gsub!("{resource_id}", URI.encode_www_form_component(resource_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: true
         )
       end
 
@@ -246,9 +245,10 @@ module Xdk
         block ? enum.each(&block) : enum
       end
 
-      # Create DM Conversation
-      def create_conversation(body:)
-        path = +"/2/dm_conversations"
+      # Create DM Message by Participant ID
+      def create_by_participant_id(participant_id:, body:)
+        path = +"/2/dm_conversations/with/{participant_id}/messages"
+        path.gsub!("{participant_id}", URI.encode_www_form_component(participant_id.to_s))
 
         query = {}
 

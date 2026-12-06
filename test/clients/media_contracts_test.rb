@@ -8,6 +8,350 @@ require_relative "../test_helper"
 class MediaContractsTest < Minitest::Test
   
   
+  def test_contract_append_upload
+    
+    mock_json = "{\"data\":{\"expires_at\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"media\":\"test_value\",\"segment_index\":1}")
+    
+    
+
+    result = client.media.append_upload(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/media/upload/"
+  end
+  
+  
+  
+  def test_contract_get_library_categories
+    
+    mock_json = "{\"data\":{\"advertiser_categories\":[{\"description\":\"test_value\",\"id\":1}],\"video_categories\":[{\"description\":\"test_value\",\"id\":1}]}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+
+    result = client.media.get_library_categories(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/media/library/categories"
+  end
+  
+  
+  
+  def test_contract_get_amplify_programs
+    
+    mock_json = "{\"data\":[{\"advertiser_ids\":[\"test_value\"],\"id\":\"1234567890\",\"name\":\"test_value\",\"publisher_ids\":[\"test_value\"],\"state\":\"active\"}]}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+
+    result = client.media.get_amplify_programs(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/media/amplify/programs"
+  end
+  
+  
+  
+  def test_contract_get_by_keys
+    
+    mock_json = "{\"data\":[{\"alt_text\":\"test_value\",\"duration_ms\":5000000000,\"height\":1,\"media_key\":\"test_value\",\"non_public_metrics\":{},\"organic_metrics\":{},\"preview_image_url\":\"test_value\",\"promoted_metrics\":{},\"public_metrics\":{\"view_count\":1},\"revenue\":{\"amount_micros\":1,\"currency_code\":\"test_value\"},\"type\":\"test_value\",\"url\":\"test_value\",\"variants\":[{}],\"width\":1}]}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:media_keys] = ["test_item"]
+    
+    
+    
+
+    result = client.media.get_by_keys(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/media"
+  end
+  
+  
+  
+  def test_contract_get_amplify_program_posts
+    
+    mock_json = "{\"data\":[{\"added_at\":\"test_value\",\"post_id\":\"test_value\",\"promotion_ends_at\":\"test_value\"}]}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:program_id] = "test_program_id"
+    
+    
+    
+
+    result = client.media.get_amplify_program_posts(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/media/amplify/programs/"
+  end
+  
+  
+  
+  def test_contract_add_post_to_amplify_programs
+    
+    mock_json = "{\"data\":{\"added\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"blocked_advertiser_ids\":[\"test_value\"],\"post_id\":\"test_value\",\"program_ids\":[\"test_value\"],\"promotion_ends_at\":\"test_value\"}")
+    
+    
+
+    result = client.media.add_post_to_amplify_programs(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/media/amplify/posts"
+  end
+  
+  
+  
+  def test_contract_create_subtitles
+    
+    mock_json = "{\"data\":{\"associated_subtitles\":{},\"id\":\"1234567890\",\"media_category\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"id\":\"1234567890\",\"media_category\":\"AmplifyVideo\",\"subtitles\":{\"display_name\":\"test_value\",\"id\":\"1234567890\",\"language_code\":\"test_value\"}}")
+    
+    
+
+    result = client.media.create_subtitles(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/media/subtitles"
+  end
+  
+  
+  
+  def test_contract_delete_subtitles
+    
+    mock_json = "{\"data\":{\"deleted\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"id\":\"1234567890\",\"language_code\":\"test_value\",\"media_category\":\"test_value\"}")
+    
+    
+
+    result = client.media.delete_subtitles(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/media/subtitles"
+  end
+  
+  
+  
+  def test_contract_update_in_library
+    
+    mock_json = "{\"data\":{\"updated\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:media_key] = "test_media_key"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"description\":\"test_value\",\"label\":\"test_value\",\"monetization\":{\"allowed_countries\":[\"test_value\"],\"blocked_advertiser_category_ids\":[1],\"blocked_advertiser_ids\":[\"test_value\"],\"enabled\":true,\"program_id\":\"test_value\",\"video_category_ids\":[1]},\"name\":\"test_value\",\"title\":\"test_value\"}")
+    
+    
+
+    result = client.media.update_in_library(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "PUT", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/media/library/"
+  end
+  
+  
+  
+  def test_contract_remove_from_library
+    
+    mock_json = "{\"data\":{\"deleted\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:media_key] = "test_media_key"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{}")
+    
+    
+
+    result = client.media.remove_from_library(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/media/library/"
+  end
+  
+  
+  
   def test_contract_add_to_library
     
     mock_json = "{\"data\":{\"media_key\":\"test_value\"}}"
@@ -110,81 +454,9 @@ class MediaContractsTest < Minitest::Test
   
   
   
-  def test_contract_add_post_to_amplify_programs
+  def test_contract_get_amplify_program
     
-    mock_json = "{\"data\":{\"added\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"blocked_advertiser_ids\":[\"test_value\"],\"post_id\":\"test_value\",\"program_ids\":[\"test_value\"],\"promotion_ends_at\":\"test_value\"}")
-    
-    
-
-    result = client.media.add_post_to_amplify_programs(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/media/amplify/posts"
-  end
-  
-  
-  
-  def test_contract_append_upload
-    
-    mock_json = "{\"data\":{\"expires_at\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"media\":\"test_value\",\"segment_index\":1}")
-    
-    
-
-    result = client.media.append_upload(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/media/upload/"
-  end
-  
-  
-  
-  def test_contract_get_amplify_program_posts
-    
-    mock_json = "{\"data\":[{\"added_at\":\"test_value\",\"post_id\":\"test_value\",\"promotion_ends_at\":\"test_value\"}]}"
+    mock_json = "{\"data\":{\"advertiser_ids\":[\"test_value\"],\"id\":\"1234567890\",\"name\":\"test_value\",\"publisher_ids\":[\"test_value\"],\"state\":\"active\"}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -203,7 +475,7 @@ class MediaContractsTest < Minitest::Test
     
     
 
-    result = client.media.get_amplify_program_posts(**kwargs)
+    result = client.media.get_amplify_program(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -212,40 +484,6 @@ class MediaContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/media/amplify/programs/"
-  end
-  
-  
-  
-  def test_contract_get_by_key
-    
-    mock_json = "{\"data\":{\"alt_text\":\"test_value\",\"duration_ms\":5000000000,\"height\":1,\"media_key\":\"test_value\",\"non_public_metrics\":{\"playback_0_count\":1,\"playback_100_count\":1,\"playback_25_count\":1,\"playback_50_count\":1,\"playback_75_count\":1},\"organic_metrics\":{\"cta_url_click_count\":1,\"cta_watch_click_count\":1,\"playback_0_count\":1,\"playback_100_count\":1,\"playback_25_count\":1,\"playback_50_count\":1,\"playback_75_count\":1,\"view_count\":1,\"watch_time_ms\":5000000000},\"preview_image_url\":\"test_value\",\"promoted_metrics\":{\"playback_0_count\":1,\"playback_100_count\":1,\"playback_25_count\":1,\"playback_50_count\":1,\"playback_75_count\":1,\"view_count\":1},\"public_metrics\":{\"view_count\":1},\"revenue\":{\"amount_micros\":1,\"currency_code\":\"test_value\"},\"type\":\"test_value\",\"url\":\"test_value\",\"variants\":[{}],\"width\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:media_key] = "test_media_key"
-    
-    
-    
-
-    result = client.media.get_by_key(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/media/"
   end
   
   
@@ -280,6 +518,108 @@ class MediaContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/media/metadata"
+  end
+  
+  
+  
+  def test_contract_finalize_upload
+    
+    mock_json = "{\"data\":{\"expires_after_secs\":1,\"id\":\"1234567890\",\"image\":{\"h\":1,\"image_type\":\"test_value\",\"w\":1},\"media_key\":\"test_value\",\"processing_info\":{\"check_after_secs\":1,\"progress_percent\":1,\"state\":\"test_value\"},\"size\":1,\"video\":{\"video_type\":\"test_value\"}}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+
+    result = client.media.finalize_upload(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/media/upload/"
+  end
+  
+  
+  
+  def test_contract_initialize_upload
+    
+    mock_json = "{\"data\":{\"expires_after_secs\":1,\"id\":\"1234567890\",\"media_key\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"additional_owners\":[\"test_value\"],\"media_category\":\"amplify_video\",\"media_type\":\"video/mp4\",\"shared\":true,\"total_bytes\":5000000000}")
+    
+    
+
+    result = client.media.initialize_upload(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/media/upload/initialize"
+  end
+  
+  
+  
+  def test_contract_get_by_key
+    
+    mock_json = "{\"data\":{\"alt_text\":\"test_value\",\"duration_ms\":5000000000,\"height\":1,\"media_key\":\"test_value\",\"non_public_metrics\":{\"playback_0_count\":1,\"playback_100_count\":1,\"playback_25_count\":1,\"playback_50_count\":1,\"playback_75_count\":1},\"organic_metrics\":{\"cta_url_click_count\":1,\"cta_watch_click_count\":1,\"playback_0_count\":1,\"playback_100_count\":1,\"playback_25_count\":1,\"playback_50_count\":1,\"playback_75_count\":1,\"view_count\":1,\"watch_time_ms\":5000000000},\"preview_image_url\":\"test_value\",\"promoted_metrics\":{\"playback_0_count\":1,\"playback_100_count\":1,\"playback_25_count\":1,\"playback_50_count\":1,\"playback_75_count\":1,\"view_count\":1},\"public_metrics\":{\"view_count\":1},\"revenue\":{\"amount_micros\":1,\"currency_code\":\"test_value\"},\"type\":\"test_value\",\"url\":\"test_value\",\"variants\":[{}],\"width\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:media_key] = "test_media_key"
+    
+    
+    
+
+    result = client.media.get_by_key(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/media/"
   end
   
   
@@ -322,346 +662,6 @@ class MediaContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/media/analytics"
-  end
-  
-  
-  
-  def test_contract_update_in_library
-    
-    mock_json = "{\"data\":{\"updated\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:media_key] = "test_media_key"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"description\":\"test_value\",\"label\":\"test_value\",\"monetization\":{\"allowed_countries\":[\"test_value\"],\"blocked_advertiser_category_ids\":[1],\"blocked_advertiser_ids\":[\"test_value\"],\"enabled\":true,\"program_id\":\"test_value\",\"video_category_ids\":[1]},\"name\":\"test_value\",\"title\":\"test_value\"}")
-    
-    
-
-    result = client.media.update_in_library(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "PUT", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/media/library/"
-  end
-  
-  
-  
-  def test_contract_remove_from_library
-    
-    mock_json = "{\"data\":{\"deleted\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:media_key] = "test_media_key"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{}")
-    
-    
-
-    result = client.media.remove_from_library(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/media/library/"
-  end
-  
-  
-  
-  def test_contract_get_library_categories
-    
-    mock_json = "{\"data\":{\"advertiser_categories\":[{\"description\":\"test_value\",\"id\":1}],\"video_categories\":[{\"description\":\"test_value\",\"id\":1}]}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-
-    result = client.media.get_library_categories(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/media/library/categories"
-  end
-  
-  
-  
-  def test_contract_get_by_keys
-    
-    mock_json = "{\"data\":[{\"alt_text\":\"test_value\",\"duration_ms\":5000000000,\"height\":1,\"media_key\":\"test_value\",\"non_public_metrics\":{},\"organic_metrics\":{},\"preview_image_url\":\"test_value\",\"promoted_metrics\":{},\"public_metrics\":{\"view_count\":1},\"revenue\":{\"amount_micros\":1,\"currency_code\":\"test_value\"},\"type\":\"test_value\",\"url\":\"test_value\",\"variants\":[{}],\"width\":1}]}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:media_keys] = ["test_item"]
-    
-    
-    
-
-    result = client.media.get_by_keys(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/media"
-  end
-  
-  
-  
-  def test_contract_get_amplify_programs
-    
-    mock_json = "{\"data\":[{\"advertiser_ids\":[\"test_value\"],\"id\":\"1234567890\",\"name\":\"test_value\",\"publisher_ids\":[\"test_value\"],\"state\":\"active\"}]}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-
-    result = client.media.get_amplify_programs(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/media/amplify/programs"
-  end
-  
-  
-  
-  def test_contract_create_subtitles
-    
-    mock_json = "{\"data\":{\"associated_subtitles\":{},\"id\":\"1234567890\",\"media_category\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"id\":\"1234567890\",\"media_category\":\"AmplifyVideo\",\"subtitles\":{\"display_name\":\"test_value\",\"id\":\"1234567890\",\"language_code\":\"test_value\"}}")
-    
-    
-
-    result = client.media.create_subtitles(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/media/subtitles"
-  end
-  
-  
-  
-  def test_contract_delete_subtitles
-    
-    mock_json = "{\"data\":{\"deleted\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"id\":\"1234567890\",\"language_code\":\"test_value\",\"media_category\":\"test_value\"}")
-    
-    
-
-    result = client.media.delete_subtitles(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/media/subtitles"
-  end
-  
-  
-  
-  def test_contract_finalize_upload
-    
-    mock_json = "{\"data\":{\"expires_after_secs\":1,\"id\":\"1234567890\",\"image\":{\"h\":1,\"image_type\":\"test_value\",\"w\":1},\"media_key\":\"test_value\",\"processing_info\":{\"check_after_secs\":1,\"progress_percent\":1,\"state\":\"test_value\"},\"size\":1,\"video\":{\"video_type\":\"test_value\"}}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-
-    result = client.media.finalize_upload(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/media/upload/"
-  end
-  
-  
-  
-  def test_contract_get_amplify_program
-    
-    mock_json = "{\"data\":{\"advertiser_ids\":[\"test_value\"],\"id\":\"1234567890\",\"name\":\"test_value\",\"publisher_ids\":[\"test_value\"],\"state\":\"active\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:program_id] = "test_program_id"
-    
-    
-    
-
-    result = client.media.get_amplify_program(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/media/amplify/programs/"
-  end
-  
-  
-  
-  def test_contract_initialize_upload
-    
-    mock_json = "{\"data\":{\"expires_after_secs\":1,\"id\":\"1234567890\",\"media_key\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"additional_owners\":[\"test_value\"],\"media_category\":\"amplify_video\",\"media_type\":\"video/mp4\",\"shared\":true,\"total_bytes\":5000000000}")
-    
-    
-
-    result = client.media.initialize_upload(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/media/upload/initialize"
   end
   
   

@@ -13,6 +13,51 @@ module Xdk
         @client = client
       end
 
+      # Get Bots
+      def get(user_fields: nil, expansions: nil, post_fields: nil)
+        path = +"/2/bots"
+
+        query = {}
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Create a Bot
+      def create_bot(body:)
+        path = +"/2/bots"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
       # Update Bot
       def update_bot(id:, body:)
         path = +"/2/bots/{id}"
@@ -85,51 +130,6 @@ module Xdk
           schemes: ["BearerToken"],
           query: query,
           headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get Bots
-      def get(user_fields: nil, expansions: nil, post_fields: nil)
-        path = +"/2/bots"
-
-        query = {}
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Create a Bot
-      def create_bot(body:)
-        path = +"/2/bots"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
           binary_response: false
         )
       end

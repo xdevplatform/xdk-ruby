@@ -16,41 +16,41 @@ class StreamStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").stream
     
-    assert_respond_to sub, :likes_firehose
+    assert_respond_to sub, :activity
     
-    assert_respond_to sub, :posts_sample
+    assert_respond_to sub, :likes_sample10
     
-    assert_respond_to sub, :get_rules
-    
-    assert_respond_to sub, :update_rules
-    
-    assert_respond_to sub, :posts_compliance
-    
-    assert_respond_to sub, :get_rule_counts
-    
-    assert_respond_to sub, :posts_firehose_pt
-    
-    assert_respond_to sub, :posts_firehose_ko
-    
-    assert_respond_to sub, :posts_sample10
-    
-    assert_respond_to sub, :likes_compliance
+    assert_respond_to sub, :posts_firehose_ja
     
     assert_respond_to sub, :posts_firehose
     
     assert_respond_to sub, :posts_firehose_en
     
-    assert_respond_to sub, :posts_firehose_ja
+    assert_respond_to sub, :posts_firehose_ko
     
     assert_respond_to sub, :users_compliance
     
+    assert_respond_to sub, :posts_firehose_pt
+    
+    assert_respond_to sub, :get_rule_counts
+    
+    assert_respond_to sub, :likes_compliance
+    
+    assert_respond_to sub, :posts_sample
+    
+    assert_respond_to sub, :posts_compliance
+    
     assert_respond_to sub, :labels_compliance
     
-    assert_respond_to sub, :activity
+    assert_respond_to sub, :likes_firehose
+    
+    assert_respond_to sub, :get_rules
+    
+    assert_respond_to sub, :update_rules
     
     assert_respond_to sub, :posts
     
-    assert_respond_to sub, :likes_sample10
+    assert_respond_to sub, :posts_sample10
     
   end
   

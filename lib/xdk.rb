@@ -11,52 +11,52 @@ require_relative "xdk/oauth2_pkce"
 require_relative "xdk/paginator"
 require_relative "xdk/streaming"
 
-require_relative "xdk/clients/media_client"
-
 require_relative "xdk/clients/spaces_client"
 
-require_relative "xdk/clients/posts_client"
-
-require_relative "xdk/clients/webhooks_client"
-
-require_relative "xdk/clients/usage_client"
-
-require_relative "xdk/clients/account_client"
-
-require_relative "xdk/clients/calls_client"
-
-require_relative "xdk/clients/trends_client"
-
-require_relative "xdk/clients/account_activity_client"
-
-require_relative "xdk/clients/bots_client"
+require_relative "xdk/clients/media_client"
 
 require_relative "xdk/clients/chat_client"
 
+require_relative "xdk/clients/account_client"
+
 require_relative "xdk/clients/community_notes_client"
-
-require_relative "xdk/clients/users_client"
-
-require_relative "xdk/clients/connections_client"
-
-require_relative "xdk/clients/broadcasts_client"
-
-require_relative "xdk/clients/news_client"
 
 require_relative "xdk/clients/articles_client"
 
-require_relative "xdk/clients/lists_client"
-
-require_relative "xdk/clients/stream_client"
-
 require_relative "xdk/clients/activity_client"
-
-require_relative "xdk/clients/communities_client"
-
-require_relative "xdk/clients/direct_messages_client"
 
 require_relative "xdk/clients/compliance_client"
 
+require_relative "xdk/clients/trends_client"
+
+require_relative "xdk/clients/stream_client"
+
+require_relative "xdk/clients/calls_client"
+
+require_relative "xdk/clients/account_activity_client"
+
+require_relative "xdk/clients/users_client"
+
+require_relative "xdk/clients/bots_client"
+
+require_relative "xdk/clients/usage_client"
+
+require_relative "xdk/clients/connections_client"
+
+require_relative "xdk/clients/webhooks_client"
+
+require_relative "xdk/clients/posts_client"
+
+require_relative "xdk/clients/lists_client"
+
+require_relative "xdk/clients/direct_messages_client"
+
+require_relative "xdk/clients/news_client"
+
+require_relative "xdk/clients/broadcasts_client"
+
 require_relative "xdk/clients/general_client"
+
+require_relative "xdk/clients/communities_client"
 
 require_relative "xdk/client"

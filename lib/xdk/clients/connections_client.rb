@@ -13,10 +13,9 @@ module Xdk
         @client = client
       end
 
-      # Terminate Connections by Endpoint
-      def delete_by_endpoint(endpoint_id:)
-        path = +"/2/connections/{endpoint_id}"
-        path.gsub!("{endpoint_id}", URI.encode_www_form_component(endpoint_id.to_s))
+      # Terminate All Connections
+      def delete_all()
+        path = +"/2/connections/all"
 
         query = {}
 
@@ -81,9 +80,10 @@ module Xdk
         )
       end
 
-      # Terminate All Connections
-      def delete_all()
-        path = +"/2/connections/all"
+      # Terminate Connections by Endpoint
+      def delete_by_endpoint(endpoint_id:)
+        path = +"/2/connections/{endpoint_id}"
+        path.gsub!("{endpoint_id}", URI.encode_www_form_component(endpoint_id.to_s))
 
         query = {}
 

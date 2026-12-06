@@ -8,7 +8,7 @@ require_relative "../test_helper"
 class ConnectionsContractsTest < Minitest::Test
   
   
-  def test_contract_delete_by_endpoint
+  def test_contract_delete_all
     
     mock_json = "{\"data\":{\"failed_kills\":1,\"results\":[{\"success\":true,\"uuid\":\"test_value\"}],\"successful_kills\":1}}"
     adapter = MockHttpAdapter.new do
@@ -24,12 +24,8 @@ class ConnectionsContractsTest < Minitest::Test
     kwargs = {}
     
     
-    kwargs[:endpoint_id] = "test_endpoint_id"
-    
-    
-    
 
-    result = client.connections.delete_by_endpoint(**kwargs)
+    result = client.connections.delete_all(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -37,7 +33,7 @@ class ConnectionsContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/connections/"
+    assert_includes adapter.requests.first[:url], "/2/connections/all"
   end
   
   
@@ -106,7 +102,7 @@ class ConnectionsContractsTest < Minitest::Test
   
   
   
-  def test_contract_delete_all
+  def test_contract_delete_by_endpoint
     
     mock_json = "{\"data\":{\"failed_kills\":1,\"results\":[{\"success\":true,\"uuid\":\"test_value\"}],\"successful_kills\":1}}"
     adapter = MockHttpAdapter.new do
@@ -122,8 +118,12 @@ class ConnectionsContractsTest < Minitest::Test
     kwargs = {}
     
     
+    kwargs[:endpoint_id] = "test_endpoint_id"
+    
+    
+    
 
-    result = client.connections.delete_all(**kwargs)
+    result = client.connections.delete_by_endpoint(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -131,7 +131,7 @@ class ConnectionsContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/connections/all"
+    assert_includes adapter.requests.first[:url], "/2/connections/"
   end
   
   

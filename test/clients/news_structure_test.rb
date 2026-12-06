@@ -16,9 +16,9 @@ class NewsStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").news
     
-    assert_respond_to sub, :search
-    
     assert_respond_to sub, :get
+    
+    assert_respond_to sub, :search
     
   end
   

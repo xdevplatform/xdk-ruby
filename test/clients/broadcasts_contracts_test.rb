@@ -8,73 +8,9 @@ require_relative "../test_helper"
 class BroadcastsContractsTest < Minitest::Test
   
   
-  def test_contract_list
+  def test_contract_list_user
     
-    mock_json = "{\"data\":[{\"available_for_replay\":true,\"broadcast_id\":\"test_value\",\"chat_option\":1,\"created_at_ms\":\"test_value\",\"end_ms\":\"test_value\",\"height\":1,\"id\":\"1234567890\",\"image_url\":\"test_value\",\"image_url_medium\":\"test_value\",\"image_url_small\":\"test_value\",\"is_high_latency\":true,\"language\":\"test_value\",\"live_category_id\":\"test_value\",\"media_key\":\"test_value\",\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"share_url\":\"test_value\",\"source_id\":\"test_value\",\"start_ms\":\"test_value\",\"state\":\"test_value\",\"title\":\"test_value\",\"total_watched\":\"test_value\",\"total_watching\":\"test_value\",\"tweet_id\":\"1234567890\",\"twitter_user_id\":\"test_value\",\"updated_at_ms\":\"test_value\",\"width\":1}],\"meta\":{\"result_count\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-
-    result = client.broadcasts.list(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts"
-  end
-  
-  
-  
-  def test_contract_create_broadcast
-    
-    mock_json = "{\"data\":{\"broadcast_id\":\"test_value\",\"chat_option\":1,\"id\":\"1234567890\",\"language\":\"test_value\",\"live_category_id\":\"test_value\",\"media_key\":\"test_value\",\"share_url\":\"test_value\",\"start_ms\":\"test_value\",\"state\":\"test_value\",\"title\":\"test_value\",\"tweet_id\":\"1234567890\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 201,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"additional_source_ids\":[\"test_value\"],\"chat_option\":1,\"live_category_id\":\"test_value\",\"locale\":\"test_value\",\"should_not_tweet\":true,\"source_id\":\"test_value\",\"title\":\"test_value\"}")
-    
-    
-
-    result = client.broadcasts.create_broadcast(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts"
-  end
-  
-  
-  
-  def test_contract_list_user_sources
-    
-    mock_json = "{\"data\":{\"sources\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}]}}"
+    mock_json = "{\"data\":{\"broadcasts\":[{\"id\":\"1234567890\"}]}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -93,7 +29,7 @@ class BroadcastsContractsTest < Minitest::Test
     
     
 
-    result = client.broadcasts.list_user_sources(**kwargs)
+    result = client.broadcasts.list_user(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -106,9 +42,9 @@ class BroadcastsContractsTest < Minitest::Test
   
   
   
-  def test_contract_create_user_source
+  def test_contract_create_user_broadcast
     
-    mock_json = "{\"data\":{\"source\":{\"creation_origin\":{\"name\":\"test_value\"},\"creation_time\":1,\"id\":\"1234567890\",\"is360\":true,\"is_stream_active\":true,\"name\":\"test_value\",\"owner_id\":1,\"rtmp_region\":\"test_value\",\"rtmp_stream_key\":\"test_value\",\"rtmp_url\":\"test_value\",\"rtmps_url\":\"test_value\",\"video_service\":{\"name\":\"test_value\"}}}}"
+    mock_json = "{\"data\":{\"broadcast\":{\"available_for_replay\":true,\"broadcast_id\":\"test_value\",\"chat_option\":1,\"created_at_ms\":\"test_value\",\"end_ms\":\"test_value\",\"height\":1,\"id\":\"1234567890\",\"image_url\":\"test_value\",\"image_url_medium\":\"test_value\",\"image_url_small\":\"test_value\",\"is_high_latency\":true,\"language\":\"test_value\",\"media_id\":\"1234567890\",\"media_key\":\"test_value\",\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"start_ms\":\"test_value\",\"state\":\"test_value\",\"status\":\"test_value\",\"total_watched\":\"test_value\",\"total_watching\":\"test_value\",\"tweet_id\":\"1234567890\",\"twitter_user_id\":\"test_value\",\"updated_at_ms\":\"test_value\",\"width\":1},\"share_url\":\"test_value\",\"video_access\":{}}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -127,11 +63,11 @@ class BroadcastsContractsTest < Minitest::Test
     
     
     
-    kwargs[:body] = JSON.parse("{\"name\":\"test_value\",\"region\":\"test_value\"}")
+    kwargs[:body] = JSON.parse("{\"is_low_latency\":true,\"region\":\"test_value\",\"source_id\":\"test_value\"}")
     
     
 
-    result = client.broadcasts.create_user_source(**kwargs)
+    result = client.broadcasts.create_user_broadcast(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -140,252 +76,6 @@ class BroadcastsContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/users/"
-  end
-  
-  
-  
-  def test_contract_get_user_broadcast
-    
-    mock_json = "{\"data\":{\"broadcast\":{\"available_for_replay\":true,\"broadcast_id\":\"test_value\",\"chat_option\":1,\"created_at_ms\":\"test_value\",\"end_ms\":\"test_value\",\"height\":1,\"id\":\"1234567890\",\"image_url\":\"test_value\",\"image_url_medium\":\"test_value\",\"image_url_small\":\"test_value\",\"is_high_latency\":true,\"language\":\"test_value\",\"media_id\":\"1234567890\",\"media_key\":\"test_value\",\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"start_ms\":\"test_value\",\"state\":\"test_value\",\"status\":\"test_value\",\"total_watched\":\"test_value\",\"total_watching\":\"test_value\",\"tweet_id\":\"1234567890\",\"twitter_user_id\":\"test_value\",\"updated_at_ms\":\"test_value\",\"width\":1}}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    kwargs[:broadcast_id] = "test_broadcast_id"
-    
-    
-    
-
-    result = client.broadcasts.get_user_broadcast(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/users/"
-  end
-  
-  
-  
-  def test_contract_delete_user_broadcast
-    
-    mock_json = "{\"data\":{\"success\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    kwargs[:broadcast_id] = "test_broadcast_id"
-    
-    
-    
-
-    result = client.broadcasts.delete_user_broadcast(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/users/"
-  end
-  
-  
-  
-  def test_contract_get_broadcast_chat
-    
-    mock_json = "{\"data\":[{\"author_id\":\"test_value\",\"author_name\":\"test_value\",\"author_username\":\"test_value\",\"broadcast_id\":\"test_value\",\"created_at_ms\":\"test_value\",\"id\":\"1234567890\",\"relay_source\":\"test_value\",\"relay_user\":\"test_value\",\"reply_to\":\"test_value\",\"text\":\"Hello from XDK!\"}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"result_count\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-
-    result = client.broadcasts.get_broadcast_chat(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/"
-  end
-  
-  
-  
-  def test_contract_send_broadcast_chat
-    
-    mock_json = "{\"data\":{\"success\":true,\"timestamp\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"relay_source\":\"test_value\",\"relay_user\":\"test_value\",\"reply_to\":\"test_value\",\"text\":\"Hello from XDK!\"}")
-    
-    
-
-    result = client.broadcasts.send_broadcast_chat(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/"
-  end
-  
-  
-  
-  def test_contract_go_live_scheduled_broadcast
-    
-    mock_json = "{\"data\":{\"available_for_replay\":true,\"broadcast_id\":\"test_value\",\"chat_option\":\"test_value\",\"description\":\"test_value\",\"locale\":\"test_value\",\"manual_publish\":true,\"recurring_schedule_id\":\"test_value\",\"scheduled_broadcast_id\":\"test_value\",\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"source_id\":\"test_value\",\"state\":\"test_value\",\"telecast_id\":\"test_value\",\"thumbnail_media_id\":\"test_value\",\"title\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-
-    result = client.broadcasts.go_live_scheduled_broadcast(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/scheduled/"
-  end
-  
-  
-  
-  def test_contract_get_chat_moderators
-    
-    mock_json = "{\"data\":[{\"active_follower_count\":1,\"affiliation\":{},\"confirmed_email\":\"test_value\",\"connection_status\":[\"blocking\"],\"created_at\":\"2025-01-15T12:00:00.000Z\",\"description\":\"test_value\",\"entities\":{},\"id\":\"1234567890\",\"is_identity_verified\":true,\"location\":\"test_value\",\"most_recent_post_id\":\"test_value\",\"name\":\"test_value\",\"org_only\":true,\"parody\":true,\"pinned_post_id\":\"test_value\",\"profile_banner_url\":\"test_value\",\"profile_image_url\":\"test_value\",\"protected\":true,\"public_metrics\":{\"followers_count\":1,\"following_count\":1,\"listed_count\":1,\"post_count\":1},\"receives_your_chat\":\"test_value\",\"receives_your_dm\":true,\"subscriber_count\":1,\"subscribes_to_you\":true,\"subscription\":{\"subscribes_to_you\":true},\"subscription_type\":\"test_value\",\"url\":\"test_value\",\"username\":\"XDevelopers\",\"verified\":true,\"verified_followers_count\":1,\"verified_type\":\"test_value\",\"withheld\":{}}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"result_count\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-
-    result = client.broadcasts.get_chat_moderators(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/chat/moderators"
-  end
-  
-  
-  
-  def test_contract_add_chat_moderator
-    
-    mock_json = "{\"data\":{\"moderator_user_ids\":[\"test_value\"]}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"user_id\":\"1234567890\"}")
-    
-    
-
-    result = client.broadcasts.add_chat_moderator(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/chat/moderators"
   end
   
   
@@ -508,9 +198,9 @@ class BroadcastsContractsTest < Minitest::Test
   
   
   
-  def test_contract_list_user
+  def test_contract_get_broadcast
     
-    mock_json = "{\"data\":{\"broadcasts\":[{\"id\":\"1234567890\"}]}}"
+    mock_json = "{\"data\":{\"available_for_replay\":true,\"broadcast_id\":\"test_value\",\"chat_option\":1,\"created_at_ms\":\"test_value\",\"end_ms\":\"test_value\",\"height\":1,\"id\":\"1234567890\",\"image_url\":\"test_value\",\"image_url_medium\":\"test_value\",\"image_url_small\":\"test_value\",\"is_high_latency\":true,\"language\":\"test_value\",\"live_category_id\":\"test_value\",\"media_key\":\"test_value\",\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"share_url\":\"test_value\",\"source_id\":\"test_value\",\"start_ms\":\"test_value\",\"state\":\"test_value\",\"title\":\"test_value\",\"total_watched\":\"test_value\",\"total_watching\":\"test_value\",\"tweet_id\":\"1234567890\",\"twitter_user_id\":\"test_value\",\"updated_at_ms\":\"test_value\",\"width\":1}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -529,7 +219,253 @@ class BroadcastsContractsTest < Minitest::Test
     
     
 
-    result = client.broadcasts.list_user(**kwargs)
+    result = client.broadcasts.get_broadcast(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/"
+  end
+  
+  
+  
+  def test_contract_update_broadcast
+    
+    mock_json = "{\"data\":{\"broadcast_id\":\"test_value\",\"chat_option\":1,\"id\":\"1234567890\",\"language\":\"test_value\",\"live_category_id\":\"test_value\",\"media_key\":\"test_value\",\"share_url\":\"test_value\",\"start_ms\":\"test_value\",\"state\":\"test_value\",\"title\":\"test_value\",\"tweet_id\":\"1234567890\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"chat_option\":1,\"live_category_id\":\"test_value\",\"title\":\"test_value\"}")
+    
+    
+
+    result = client.broadcasts.update_broadcast(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "PUT", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/"
+  end
+  
+  
+  
+  def test_contract_delete_broadcast
+    
+    mock_json = "{\"data\":{\"deleted\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+
+    result = client.broadcasts.delete_broadcast(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/"
+  end
+  
+  
+  
+  def test_contract_unmute_chat_user
+    
+    mock_json = "{\"data\":{\"muted\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:user_id] = "test_user_id"
+    
+    
+    
+
+    result = client.broadcasts.unmute_chat_user(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/chat/mutes/"
+  end
+  
+  
+  
+  def test_contract_update_broadcast_state
+    
+    mock_json = "{\"data\":{\"id\":\"1234567890\",\"state\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"chat_option\":1,\"locale\":\"test_value\",\"should_not_tweet\":true,\"state\":\"test_value\",\"title\":\"test_value\"}")
+    
+    
+
+    result = client.broadcasts.update_broadcast_state(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "PUT", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/"
+  end
+  
+  
+  
+  def test_contract_list_scheduled
+    
+    mock_json = "{\"data\":[{\"available_for_replay\":true,\"broadcast_id\":\"test_value\",\"chat_option\":\"test_value\",\"description\":\"test_value\",\"locale\":\"test_value\",\"manual_publish\":true,\"recurring_schedule_id\":\"test_value\",\"scheduled_broadcast_id\":\"test_value\",\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"source_id\":\"test_value\",\"state\":\"test_value\",\"telecast_id\":\"test_value\",\"thumbnail_media_id\":\"test_value\",\"title\":\"test_value\"}]}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+
+    result = client.broadcasts.list_scheduled(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/scheduled"
+  end
+  
+  
+  
+  def test_contract_create_scheduled_broadcast
+    
+    mock_json = "{\"data\":{\"available_for_replay\":true,\"broadcast_id\":\"test_value\",\"chat_option\":\"test_value\",\"description\":\"test_value\",\"locale\":\"test_value\",\"manual_publish\":true,\"recurring_schedule_id\":\"test_value\",\"scheduled_broadcast_id\":\"test_value\",\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"source_id\":\"test_value\",\"state\":\"test_value\",\"telecast_id\":\"test_value\",\"thumbnail_media_id\":\"test_value\",\"title\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 201,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"available_for_replay\":true,\"chat_option\":\"test_value\",\"description\":\"test_value\",\"is_locked\":true,\"locale\":\"test_value\",\"manual_publish\":true,\"recurrence\":{\"frequency\":\"Daily\",\"repeats\":\"test_value\"},\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"source_id\":\"test_value\",\"telecast_id\":\"test_value\",\"thumbnail_media_id\":\"test_value\",\"title\":\"test_value\"}")
+    
+    
+
+    result = client.broadcasts.create_scheduled_broadcast(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/scheduled"
+  end
+  
+  
+  
+  def test_contract_get_user_broadcast
+    
+    mock_json = "{\"data\":{\"broadcast\":{\"available_for_replay\":true,\"broadcast_id\":\"test_value\",\"chat_option\":1,\"created_at_ms\":\"test_value\",\"end_ms\":\"test_value\",\"height\":1,\"id\":\"1234567890\",\"image_url\":\"test_value\",\"image_url_medium\":\"test_value\",\"image_url_small\":\"test_value\",\"is_high_latency\":true,\"language\":\"test_value\",\"media_id\":\"1234567890\",\"media_key\":\"test_value\",\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"start_ms\":\"test_value\",\"state\":\"test_value\",\"status\":\"test_value\",\"total_watched\":\"test_value\",\"total_watching\":\"test_value\",\"tweet_id\":\"1234567890\",\"twitter_user_id\":\"test_value\",\"updated_at_ms\":\"test_value\",\"width\":1}}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    kwargs[:broadcast_id] = "test_broadcast_id"
+    
+    
+    
+
+    result = client.broadcasts.get_user_broadcast(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -542,9 +478,9 @@ class BroadcastsContractsTest < Minitest::Test
   
   
   
-  def test_contract_create_user_broadcast
+  def test_contract_delete_user_broadcast
     
-    mock_json = "{\"data\":{\"broadcast\":{\"available_for_replay\":true,\"broadcast_id\":\"test_value\",\"chat_option\":1,\"created_at_ms\":\"test_value\",\"end_ms\":\"test_value\",\"height\":1,\"id\":\"1234567890\",\"image_url\":\"test_value\",\"image_url_medium\":\"test_value\",\"image_url_small\":\"test_value\",\"is_high_latency\":true,\"language\":\"test_value\",\"media_id\":\"1234567890\",\"media_key\":\"test_value\",\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"start_ms\":\"test_value\",\"state\":\"test_value\",\"status\":\"test_value\",\"total_watched\":\"test_value\",\"total_watching\":\"test_value\",\"tweet_id\":\"1234567890\",\"twitter_user_id\":\"test_value\",\"updated_at_ms\":\"test_value\",\"width\":1},\"share_url\":\"test_value\",\"video_access\":{}}}"
+    mock_json = "{\"data\":{\"success\":true}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -562,19 +498,19 @@ class BroadcastsContractsTest < Minitest::Test
     
     
     
+    kwargs[:broadcast_id] = "test_broadcast_id"
     
-    kwargs[:body] = JSON.parse("{\"is_low_latency\":true,\"region\":\"test_value\",\"source_id\":\"test_value\"}")
     
     
 
-    result = client.broadcasts.create_user_broadcast(**kwargs)
+    result = client.broadcasts.delete_user_broadcast(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
+    assert_equal "DELETE", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/users/"
   end
   
@@ -686,9 +622,43 @@ class BroadcastsContractsTest < Minitest::Test
   
   
   
-  def test_contract_get_chat_muted_users
+  def test_contract_remove_chat_moderator
     
-    mock_json = "{\"data\":[{\"end_at_ms\":\"test_value\",\"user_id\":\"1234567890\"}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"result_count\":1}}"
+    mock_json = "{\"data\":{\"moderator_user_ids\":[\"test_value\"]}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:user_id] = "test_user_id"
+    
+    
+    
+
+    result = client.broadcasts.remove_chat_moderator(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/chat/moderators/"
+  end
+  
+  
+  
+  def test_contract_get_chat_moderators
+    
+    mock_json = "{\"data\":[{\"active_follower_count\":1,\"affiliation\":{},\"confirmed_email\":\"test_value\",\"connection_status\":[\"blocking\"],\"created_at\":\"2025-01-15T12:00:00.000Z\",\"description\":\"test_value\",\"entities\":{},\"id\":\"1234567890\",\"is_identity_verified\":true,\"location\":\"test_value\",\"most_recent_post_id\":\"test_value\",\"name\":\"test_value\",\"org_only\":true,\"parody\":true,\"pinned_post_id\":\"test_value\",\"profile_banner_url\":\"test_value\",\"profile_image_url\":\"test_value\",\"protected\":true,\"public_metrics\":{\"followers_count\":1,\"following_count\":1,\"listed_count\":1,\"post_count\":1},\"receives_your_chat\":\"test_value\",\"receives_your_dm\":true,\"subscriber_count\":1,\"subscribes_to_you\":true,\"subscription\":{\"subscribes_to_you\":true},\"subscription_type\":\"test_value\",\"url\":\"test_value\",\"username\":\"XDevelopers\",\"verified\":true,\"verified_followers_count\":1,\"verified_type\":\"test_value\",\"withheld\":{}}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"result_count\":1}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -703,7 +673,7 @@ class BroadcastsContractsTest < Minitest::Test
     
     
 
-    result = client.broadcasts.get_chat_muted_users(**kwargs)
+    result = client.broadcasts.get_chat_moderators(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -711,14 +681,14 @@ class BroadcastsContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/chat/mutes"
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/chat/moderators"
   end
   
   
   
-  def test_contract_mute_chat_user
+  def test_contract_add_chat_moderator
     
-    mock_json = "{\"data\":{\"muted\":true}}"
+    mock_json = "{\"data\":{\"moderator_user_ids\":[\"test_value\"]}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -733,11 +703,11 @@ class BroadcastsContractsTest < Minitest::Test
     
     
     
-    kwargs[:body] = JSON.parse("{\"broadcast_id\":\"test_value\",\"end_at_ms\":\"test_value\",\"host_id\":\"test_value\",\"message_id\":\"test_value\",\"user_id\":\"1234567890\"}")
+    kwargs[:body] = JSON.parse("{\"user_id\":\"1234567890\"}")
     
     
 
-    result = client.broadcasts.mute_chat_user(**kwargs)
+    result = client.broadcasts.add_chat_moderator(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -745,14 +715,14 @@ class BroadcastsContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/chat/mutes"
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/chat/moderators"
   end
   
   
   
-  def test_contract_update_broadcast_state
+  def test_contract_delete_broadcast_chat_message
     
-    mock_json = "{\"data\":{\"id\":\"1234567890\",\"state\":\"test_value\"}}"
+    mock_json = "{\"data\":{\"deleted\":true}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -770,20 +740,84 @@ class BroadcastsContractsTest < Minitest::Test
     
     
     
+    kwargs[:message_id] = "test_message_id"
     
-    kwargs[:body] = JSON.parse("{\"chat_option\":1,\"locale\":\"test_value\",\"should_not_tweet\":true,\"state\":\"test_value\",\"title\":\"test_value\"}")
     
     
 
-    result = client.broadcasts.update_broadcast_state(**kwargs)
+    result = client.broadcasts.delete_broadcast_chat_message(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "PUT", adapter.requests.first[:method]
+    assert_equal "DELETE", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/broadcasts/"
+  end
+  
+  
+  
+  def test_contract_list_sources
+    
+    mock_json = "{\"data\":[{\"created_at_ms\":\"test_value\",\"id\":\"1234567890\",\"is_stream_active\":true,\"name\":\"test_value\",\"region\":\"test_value\",\"rtmp_url\":\"test_value\",\"rtmps_url\":\"test_value\"}],\"meta\":{\"result_count\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+
+    result = client.broadcasts.list_sources(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/sources"
+  end
+  
+  
+  
+  def test_contract_create_source
+    
+    mock_json = "{\"data\":{\"created_at_ms\":\"test_value\",\"id\":\"1234567890\",\"is_stream_active\":true,\"name\":\"test_value\",\"region\":\"test_value\",\"rtmp_url\":\"test_value\",\"rtmps_url\":\"test_value\",\"stream_key\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 201,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"name\":\"test_value\",\"region\":\"test_value\"}")
+    
+    
+
+    result = client.broadcasts.create_source(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/sources"
   end
   
   
@@ -894,9 +928,9 @@ class BroadcastsContractsTest < Minitest::Test
   
   
   
-  def test_contract_list_live_categories
+  def test_contract_get_chat_muted_users
     
-    mock_json = "{\"data\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"meta\":{\"result_count\":1}}"
+    mock_json = "{\"data\":[{\"end_at_ms\":\"test_value\",\"user_id\":\"1234567890\"}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"result_count\":1}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -911,7 +945,7 @@ class BroadcastsContractsTest < Minitest::Test
     
     
 
-    result = client.broadcasts.list_live_categories(**kwargs)
+    result = client.broadcasts.get_chat_muted_users(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -919,42 +953,12 @@ class BroadcastsContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/categories"
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/chat/mutes"
   end
   
   
   
-  def test_contract_get_region
-    
-    mock_json = "{\"region\":\"us-east-1\"}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-
-    result = client.broadcasts.get_region(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/region"
-  end
-  
-  
-  
-  def test_contract_unmute_broadcast_chat_user
+  def test_contract_mute_chat_user
     
     mock_json = "{\"data\":{\"muted\":true}}"
     adapter = MockHttpAdapter.new do
@@ -970,182 +974,12 @@ class BroadcastsContractsTest < Minitest::Test
     kwargs = {}
     
     
-    kwargs[:id] = "test_id"
     
-    
-    
-    kwargs[:user_id] = "test_user_id"
-    
+    kwargs[:body] = JSON.parse("{\"broadcast_id\":\"test_value\",\"end_at_ms\":\"test_value\",\"host_id\":\"test_value\",\"message_id\":\"test_value\",\"user_id\":\"1234567890\"}")
     
     
 
-    result = client.broadcasts.unmute_broadcast_chat_user(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/"
-  end
-  
-  
-  
-  def test_contract_remove_chat_moderator
-    
-    mock_json = "{\"data\":{\"moderator_user_ids\":[\"test_value\"]}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:user_id] = "test_user_id"
-    
-    
-    
-
-    result = client.broadcasts.remove_chat_moderator(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/chat/moderators/"
-  end
-  
-  
-  
-  def test_contract_get_source_stream_key
-    
-    mock_json = "{\"data\":{\"id\":\"1234567890\",\"stream_key\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-
-    result = client.broadcasts.get_source_stream_key(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/sources/"
-  end
-  
-  
-  
-  def test_contract_unmute_chat_user
-    
-    mock_json = "{\"data\":{\"muted\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:user_id] = "test_user_id"
-    
-    
-    
-
-    result = client.broadcasts.unmute_chat_user(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/chat/mutes/"
-  end
-  
-  
-  
-  def test_contract_list_sources
-    
-    mock_json = "{\"data\":[{\"created_at_ms\":\"test_value\",\"id\":\"1234567890\",\"is_stream_active\":true,\"name\":\"test_value\",\"region\":\"test_value\",\"rtmp_url\":\"test_value\",\"rtmps_url\":\"test_value\"}],\"meta\":{\"result_count\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-
-    result = client.broadcasts.list_sources(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/sources"
-  end
-  
-  
-  
-  def test_contract_create_source
-    
-    mock_json = "{\"data\":{\"created_at_ms\":\"test_value\",\"id\":\"1234567890\",\"is_stream_active\":true,\"name\":\"test_value\",\"region\":\"test_value\",\"rtmp_url\":\"test_value\",\"rtmps_url\":\"test_value\",\"stream_key\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 201,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"name\":\"test_value\",\"region\":\"test_value\"}")
-    
-    
-
-    result = client.broadcasts.create_source(**kwargs)
+    result = client.broadcasts.mute_chat_user(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -1153,7 +987,7 @@ class BroadcastsContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/sources"
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/chat/mutes"
   end
   
   
@@ -1196,9 +1030,9 @@ class BroadcastsContractsTest < Minitest::Test
   
   
   
-  def test_contract_delete_broadcast_chat_message
+  def test_contract_list_live_categories
     
-    mock_json = "{\"data\":{\"deleted\":true}}"
+    mock_json = "{\"data\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"meta\":{\"result_count\":1}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -1212,31 +1046,23 @@ class BroadcastsContractsTest < Minitest::Test
     kwargs = {}
     
     
-    kwargs[:id] = "test_id"
-    
-    
-    
-    kwargs[:message_id] = "test_message_id"
-    
-    
-    
 
-    result = client.broadcasts.delete_broadcast_chat_message(**kwargs)
+    result = client.broadcasts.list_live_categories(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/"
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/categories"
   end
   
   
   
-  def test_contract_get_broadcast
+  def test_contract_get_source_stream_key
     
-    mock_json = "{\"data\":{\"available_for_replay\":true,\"broadcast_id\":\"test_value\",\"chat_option\":1,\"created_at_ms\":\"test_value\",\"end_ms\":\"test_value\",\"height\":1,\"id\":\"1234567890\",\"image_url\":\"test_value\",\"image_url_medium\":\"test_value\",\"image_url_small\":\"test_value\",\"is_high_latency\":true,\"language\":\"test_value\",\"live_category_id\":\"test_value\",\"media_key\":\"test_value\",\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"share_url\":\"test_value\",\"source_id\":\"test_value\",\"start_ms\":\"test_value\",\"state\":\"test_value\",\"title\":\"test_value\",\"total_watched\":\"test_value\",\"total_watching\":\"test_value\",\"tweet_id\":\"1234567890\",\"twitter_user_id\":\"test_value\",\"updated_at_ms\":\"test_value\",\"width\":1}}"
+    mock_json = "{\"data\":{\"id\":\"1234567890\",\"stream_key\":\"test_value\"}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -1255,7 +1081,113 @@ class BroadcastsContractsTest < Minitest::Test
     
     
 
-    result = client.broadcasts.get_broadcast(**kwargs)
+    result = client.broadcasts.get_source_stream_key(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/sources/"
+  end
+  
+  
+  
+  def test_contract_list_user_sources
+    
+    mock_json = "{\"data\":{\"sources\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}]}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+
+    result = client.broadcasts.list_user_sources(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/users/"
+  end
+  
+  
+  
+  def test_contract_create_user_source
+    
+    mock_json = "{\"data\":{\"source\":{\"creation_origin\":{\"name\":\"test_value\"},\"creation_time\":1,\"id\":\"1234567890\",\"is360\":true,\"is_stream_active\":true,\"name\":\"test_value\",\"owner_id\":1,\"rtmp_region\":\"test_value\",\"rtmp_stream_key\":\"test_value\",\"rtmp_url\":\"test_value\",\"rtmps_url\":\"test_value\",\"video_service\":{\"name\":\"test_value\"}}}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"name\":\"test_value\",\"region\":\"test_value\"}")
+    
+    
+
+    result = client.broadcasts.create_user_source(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/users/"
+  end
+  
+  
+  
+  def test_contract_get_broadcast_chat
+    
+    mock_json = "{\"data\":[{\"author_id\":\"test_value\",\"author_name\":\"test_value\",\"author_username\":\"test_value\",\"broadcast_id\":\"test_value\",\"created_at_ms\":\"test_value\",\"id\":\"1234567890\",\"relay_source\":\"test_value\",\"relay_user\":\"test_value\",\"reply_to\":\"test_value\",\"text\":\"Hello from XDK!\"}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"result_count\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+
+    result = client.broadcasts.get_broadcast_chat(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -1268,9 +1200,9 @@ class BroadcastsContractsTest < Minitest::Test
   
   
   
-  def test_contract_update_broadcast
+  def test_contract_send_broadcast_chat
     
-    mock_json = "{\"data\":{\"broadcast_id\":\"test_value\",\"chat_option\":1,\"id\":\"1234567890\",\"language\":\"test_value\",\"live_category_id\":\"test_value\",\"media_key\":\"test_value\",\"share_url\":\"test_value\",\"start_ms\":\"test_value\",\"state\":\"test_value\",\"title\":\"test_value\",\"tweet_id\":\"1234567890\"}}"
+    mock_json = "{\"data\":{\"success\":true,\"timestamp\":\"test_value\"}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -1289,26 +1221,26 @@ class BroadcastsContractsTest < Minitest::Test
     
     
     
-    kwargs[:body] = JSON.parse("{\"chat_option\":1,\"live_category_id\":\"test_value\",\"title\":\"test_value\"}")
+    kwargs[:body] = JSON.parse("{\"relay_source\":\"test_value\",\"relay_user\":\"test_value\",\"reply_to\":\"test_value\",\"text\":\"Hello from XDK!\"}")
     
     
 
-    result = client.broadcasts.update_broadcast(**kwargs)
+    result = client.broadcasts.send_broadcast_chat(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "PUT", adapter.requests.first[:method]
+    assert_equal "POST", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/broadcasts/"
   end
   
   
   
-  def test_contract_delete_broadcast
+  def test_contract_unmute_broadcast_chat_user
     
-    mock_json = "{\"data\":{\"deleted\":true}}"
+    mock_json = "{\"data\":{\"muted\":true}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -1326,8 +1258,12 @@ class BroadcastsContractsTest < Minitest::Test
     
     
     
+    kwargs[:user_id] = "test_user_id"
+    
+    
+    
 
-    result = client.broadcasts.delete_broadcast(**kwargs)
+    result = client.broadcasts.unmute_broadcast_chat_user(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -1382,9 +1318,9 @@ class BroadcastsContractsTest < Minitest::Test
   
   
   
-  def test_contract_list_scheduled
+  def test_contract_get_region
     
-    mock_json = "{\"data\":[{\"available_for_replay\":true,\"broadcast_id\":\"test_value\",\"chat_option\":\"test_value\",\"description\":\"test_value\",\"locale\":\"test_value\",\"manual_publish\":true,\"recurring_schedule_id\":\"test_value\",\"scheduled_broadcast_id\":\"test_value\",\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"source_id\":\"test_value\",\"state\":\"test_value\",\"telecast_id\":\"test_value\",\"thumbnail_media_id\":\"test_value\",\"title\":\"test_value\"}]}"
+    mock_json = "{\"region\":\"us-east-1\"}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -1399,7 +1335,7 @@ class BroadcastsContractsTest < Minitest::Test
     
     
 
-    result = client.broadcasts.list_scheduled(**kwargs)
+    result = client.broadcasts.get_region(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -1407,14 +1343,78 @@ class BroadcastsContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/scheduled"
+    assert_includes adapter.requests.first[:url], "/2/region"
   end
   
   
   
-  def test_contract_create_scheduled_broadcast
+  def test_contract_go_live_scheduled_broadcast
     
     mock_json = "{\"data\":{\"available_for_replay\":true,\"broadcast_id\":\"test_value\",\"chat_option\":\"test_value\",\"description\":\"test_value\",\"locale\":\"test_value\",\"manual_publish\":true,\"recurring_schedule_id\":\"test_value\",\"scheduled_broadcast_id\":\"test_value\",\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"source_id\":\"test_value\",\"state\":\"test_value\",\"telecast_id\":\"test_value\",\"thumbnail_media_id\":\"test_value\",\"title\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+
+    result = client.broadcasts.go_live_scheduled_broadcast(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/broadcasts/scheduled/"
+  end
+  
+  
+  
+  def test_contract_list
+    
+    mock_json = "{\"data\":[{\"available_for_replay\":true,\"broadcast_id\":\"test_value\",\"chat_option\":1,\"created_at_ms\":\"test_value\",\"end_ms\":\"test_value\",\"height\":1,\"id\":\"1234567890\",\"image_url\":\"test_value\",\"image_url_medium\":\"test_value\",\"image_url_small\":\"test_value\",\"is_high_latency\":true,\"language\":\"test_value\",\"live_category_id\":\"test_value\",\"media_key\":\"test_value\",\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"share_url\":\"test_value\",\"source_id\":\"test_value\",\"start_ms\":\"test_value\",\"state\":\"test_value\",\"title\":\"test_value\",\"total_watched\":\"test_value\",\"total_watching\":\"test_value\",\"tweet_id\":\"1234567890\",\"twitter_user_id\":\"test_value\",\"updated_at_ms\":\"test_value\",\"width\":1}],\"meta\":{\"result_count\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+
+    result = client.broadcasts.list(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/broadcasts"
+  end
+  
+  
+  
+  def test_contract_create_broadcast
+    
+    mock_json = "{\"data\":{\"broadcast_id\":\"test_value\",\"chat_option\":1,\"id\":\"1234567890\",\"language\":\"test_value\",\"live_category_id\":\"test_value\",\"media_key\":\"test_value\",\"share_url\":\"test_value\",\"start_ms\":\"test_value\",\"state\":\"test_value\",\"title\":\"test_value\",\"tweet_id\":\"1234567890\"}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 201,
@@ -1429,11 +1429,11 @@ class BroadcastsContractsTest < Minitest::Test
     
     
     
-    kwargs[:body] = JSON.parse("{\"available_for_replay\":true,\"chat_option\":\"test_value\",\"description\":\"test_value\",\"is_locked\":true,\"locale\":\"test_value\",\"manual_publish\":true,\"recurrence\":{\"frequency\":\"Daily\",\"repeats\":\"test_value\"},\"scheduled_end_ms\":\"test_value\",\"scheduled_start_ms\":\"test_value\",\"source_id\":\"test_value\",\"telecast_id\":\"test_value\",\"thumbnail_media_id\":\"test_value\",\"title\":\"test_value\"}")
+    kwargs[:body] = JSON.parse("{\"additional_source_ids\":[\"test_value\"],\"chat_option\":1,\"live_category_id\":\"test_value\",\"locale\":\"test_value\",\"should_not_tweet\":true,\"source_id\":\"test_value\",\"title\":\"test_value\"}")
     
     
 
-    result = client.broadcasts.create_scheduled_broadcast(**kwargs)
+    result = client.broadcasts.create_broadcast(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -1441,7 +1441,7 @@ class BroadcastsContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/broadcasts/scheduled"
+    assert_includes adapter.requests.first[:url], "/2/broadcasts"
   end
   
   

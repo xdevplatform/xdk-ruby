@@ -80,82 +80,6 @@ class DirectMessagesContractsTest < Minitest::Test
   
   
   
-  def test_contract_dm_conversations_media_download
-    
-    expected_body = "\x00\x01XDK\xff".b
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/octet-stream" },
-        body: expected_body
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:dm_id] = "test_dm_id"
-    
-    
-    
-    kwargs[:media_id] = "test_media_id"
-    
-    
-    
-    kwargs[:resource_id] = "test_resource_id"
-    
-    
-    
-
-    result = client.direct_messages.dm_conversations_media_download(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    assert_equal expected_body, result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/dm_conversations/media/"
-  end
-  
-  
-  
-  def test_contract_get_events_by_participant_id
-    
-    mock_json = "{\"data\":[{\"attachments\":{},\"created_at\":\"2025-01-15T12:00:00.000Z\",\"dm_conversation_id\":\"test_value\",\"entities\":{},\"event_type\":\"test_value\",\"id\":\"1234567890\",\"participant_ids\":[\"test_value\"],\"referenced_posts\":[{\"id\":\"1234567890\"}],\"sender_id\":\"test_value\",\"text\":\"Hello from XDK!\"}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"result_count\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:participant_id] = "test_participant_id"
-    
-    
-    
-
-    result = client.direct_messages.get_events_by_participant_id(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/dm_conversations/with/"
-  end
-  
-  
-  
   def test_contract_get_events_by_id
     
     mock_json = "{\"data\":{\"attachments\":{\"card_ids\":[\"test_value\"],\"media_keys\":[\"test_value\"]},\"created_at\":\"2025-01-15T12:00:00.000Z\",\"dm_conversation_id\":\"test_value\",\"entities\":{\"cashtags\":[{\"end\":1,\"start\":1,\"tag\":\"test_value\"}],\"hashtags\":[{\"end\":1,\"start\":1,\"tag\":\"test_value\"}],\"mentions\":[{\"end\":1,\"id\":\"1234567890\",\"start\":1,\"username\":\"XDevelopers\"}],\"urls\":[{\"end\":1,\"start\":1,\"url\":\"test_value\"}]},\"event_type\":\"test_value\",\"id\":\"1234567890\",\"participant_ids\":[\"test_value\"],\"referenced_posts\":[{\"id\":\"1234567890\"}],\"sender_id\":\"test_value\",\"text\":\"Hello from XDK!\"},\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]}}"
@@ -224,7 +148,7 @@ class DirectMessagesContractsTest < Minitest::Test
   
   
   
-  def test_contract_create_by_participant_id
+  def test_contract_create_conversation
     
     mock_json = "{\"data\":{\"dm_conversation_id\":\"test_value\",\"dm_event_id\":\"test_value\"}}"
     adapter = MockHttpAdapter.new do
@@ -240,16 +164,12 @@ class DirectMessagesContractsTest < Minitest::Test
     kwargs = {}
     
     
-    kwargs[:participant_id] = "test_participant_id"
     
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"attachments\":[{\"media_id\":\"1234567890\"}],\"text\":\"Hello from XDK!\"}")
+    kwargs[:body] = JSON.parse("{\"conversation_type\":\"Group\",\"message\":{\"attachments\":[{\"media_id\":\"1234567890\"}],\"text\":\"Hello from XDK!\"},\"participant_ids\":[\"test_value\"]}")
     
     
 
-    result = client.direct_messages.create_by_participant_id(**kwargs)
+    result = client.direct_messages.create_conversation(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -257,7 +177,83 @@ class DirectMessagesContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/dm_conversations"
+  end
+  
+  
+  
+  def test_contract_get_events_by_participant_id
+    
+    mock_json = "{\"data\":[{\"attachments\":{},\"created_at\":\"2025-01-15T12:00:00.000Z\",\"dm_conversation_id\":\"test_value\",\"entities\":{},\"event_type\":\"test_value\",\"id\":\"1234567890\",\"participant_ids\":[\"test_value\"],\"referenced_posts\":[{\"id\":\"1234567890\"}],\"sender_id\":\"test_value\",\"text\":\"Hello from XDK!\"}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"result_count\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:participant_id] = "test_participant_id"
+    
+    
+    
+
+    result = client.direct_messages.get_events_by_participant_id(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/dm_conversations/with/"
+  end
+  
+  
+  
+  def test_contract_dm_conversations_media_download
+    
+    expected_body = "\x00\x01XDK\xff".b
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/octet-stream" },
+        body: expected_body
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:dm_id] = "test_dm_id"
+    
+    
+    
+    kwargs[:media_id] = "test_media_id"
+    
+    
+    
+    kwargs[:resource_id] = "test_resource_id"
+    
+    
+    
+
+    result = client.direct_messages.dm_conversations_media_download(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    assert_equal expected_body, result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/dm_conversations/media/"
   end
   
   
@@ -292,7 +288,7 @@ class DirectMessagesContractsTest < Minitest::Test
   
   
   
-  def test_contract_create_conversation
+  def test_contract_create_by_participant_id
     
     mock_json = "{\"data\":{\"dm_conversation_id\":\"test_value\",\"dm_event_id\":\"test_value\"}}"
     adapter = MockHttpAdapter.new do
@@ -308,12 +304,16 @@ class DirectMessagesContractsTest < Minitest::Test
     kwargs = {}
     
     
+    kwargs[:participant_id] = "test_participant_id"
     
-    kwargs[:body] = JSON.parse("{\"conversation_type\":\"Group\",\"message\":{\"attachments\":[{\"media_id\":\"1234567890\"}],\"text\":\"Hello from XDK!\"},\"participant_ids\":[\"test_value\"]}")
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"attachments\":[{\"media_id\":\"1234567890\"}],\"text\":\"Hello from XDK!\"}")
     
     
 
-    result = client.direct_messages.create_conversation(**kwargs)
+    result = client.direct_messages.create_by_participant_id(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -321,7 +321,7 @@ class DirectMessagesContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/dm_conversations"
+    assert_includes adapter.requests.first[:url], "/2/dm_conversations/with/"
   end
   
   

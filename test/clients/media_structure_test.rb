@@ -16,43 +16,43 @@ class MediaStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").media
     
+    assert_respond_to sub, :append_upload
+    
+    assert_respond_to sub, :get_library_categories
+    
+    assert_respond_to sub, :get_amplify_programs
+    
+    assert_respond_to sub, :get_by_keys
+    
+    assert_respond_to sub, :get_amplify_program_posts
+    
+    assert_respond_to sub, :add_post_to_amplify_programs
+    
+    assert_respond_to sub, :create_subtitles
+    
+    assert_respond_to sub, :delete_subtitles
+    
+    assert_respond_to sub, :update_in_library
+    
+    assert_respond_to sub, :remove_from_library
+    
     assert_respond_to sub, :add_to_library
     
     assert_respond_to sub, :get_upload_status
     
     assert_respond_to sub, :upload
     
-    assert_respond_to sub, :add_post_to_amplify_programs
-    
-    assert_respond_to sub, :append_upload
-    
-    assert_respond_to sub, :get_amplify_program_posts
-    
-    assert_respond_to sub, :get_by_key
+    assert_respond_to sub, :get_amplify_program
     
     assert_respond_to sub, :create_metadata
     
-    assert_respond_to sub, :get_analytics
-    
-    assert_respond_to sub, :update_in_library
-    
-    assert_respond_to sub, :remove_from_library
-    
-    assert_respond_to sub, :get_library_categories
-    
-    assert_respond_to sub, :get_by_keys
-    
-    assert_respond_to sub, :get_amplify_programs
-    
-    assert_respond_to sub, :create_subtitles
-    
-    assert_respond_to sub, :delete_subtitles
-    
     assert_respond_to sub, :finalize_upload
     
-    assert_respond_to sub, :get_amplify_program
-    
     assert_respond_to sub, :initialize_upload
+    
+    assert_respond_to sub, :get_by_key
+    
+    assert_respond_to sub, :get_analytics
     
   end
   

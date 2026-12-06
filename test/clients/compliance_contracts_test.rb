@@ -50,44 +50,6 @@ class ComplianceContractsTest < Minitest::Test
   
   
   
-  def test_contract_download_job_results
-    
-    expected_body = "\x00\x01XDK\xff".b
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/octet-stream" },
-        body: expected_body
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    kwargs[:token] = "test_token"
-    
-    
-    
-
-    result = client.compliance.download_job_results(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    assert_equal expected_body, result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/compliance/jobs/"
-  end
-  
-  
-  
   def test_contract_get_jobs
     
     mock_json = "{\"data\":[{\"created_at\":\"test_value\",\"download_expires_at\":\"test_value\",\"download_url\":\"test_value\",\"id\":\"1234567890\",\"name\":\"test_value\",\"resumable\":true,\"status\":\"test_value\",\"type\":\"test_value\",\"upload_expires_at\":\"test_value\",\"upload_url\":\"test_value\"}],\"meta\":{\"result_count\":1}}"
@@ -152,6 +114,44 @@ class ComplianceContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/compliance/jobs"
+  end
+  
+  
+  
+  def test_contract_download_job_results
+    
+    expected_body = "\x00\x01XDK\xff".b
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/octet-stream" },
+        body: expected_body
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    kwargs[:token] = "test_token"
+    
+    
+    
+
+    result = client.compliance.download_job_results(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    assert_equal expected_body, result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/compliance/jobs/"
   end
   
   

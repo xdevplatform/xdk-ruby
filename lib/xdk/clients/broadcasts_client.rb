@@ -13,20 +13,12 @@ module Xdk
         @client = client
       end
 
-      # List Broadcasts
-      def list(ids: nil, max_results: nil, pagination_token: nil, broadcast_fields: nil, &block)
-        path = +"/2/broadcasts"
+      # List a User's Broadcasts
+      def list_user(id:, pagination_token: nil, &block)
+        path = +"/2/users/{id}/broadcasts"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
-        unless ids.nil?
-          query["ids"] = ids.is_a?(Array) ? ids.map(&:to_s).join(",") : ids.to_s
-        end
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless broadcast_fields.nil?
-          query["broadcast.fields"] = broadcast_fields.is_a?(Array) ? broadcast_fields.map(&:to_s).join(",") : broadcast_fields.to_s
-        end
 
         headers = {}
         enum = @client.execute_paginated(
@@ -41,200 +33,10 @@ module Xdk
         block ? enum.each(&block) : enum
       end
 
-      # Go Live on a Source
-      def create_broadcast(body:)
-        path = +"/2/broadcasts"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # List a User's Stream Sources
-      def list_user_sources(id:)
-        path = +"/2/users/{id}/sources"
+      # Create a Broadcast on a User's Source
+      def create_user_broadcast(id:, body:)
+        path = +"/2/users/{id}/broadcasts"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Create a Stream Source for a User
-      def create_user_source(id:, body:)
-        path = +"/2/users/{id}/sources"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Get a User's Broadcast
-      def get_user_broadcast(id:, broadcast_id:)
-        path = +"/2/users/{id}/broadcasts/{broadcast_id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-        path.gsub!("{broadcast_id}", URI.encode_www_form_component(broadcast_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Delete a User's Broadcast
-      def delete_user_broadcast(id:, broadcast_id:)
-        path = +"/2/users/{id}/broadcasts/{broadcast_id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-        path.gsub!("{broadcast_id}", URI.encode_www_form_component(broadcast_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get Broadcast Chat History
-      def get_broadcast_chat(id:, max_results: nil, pagination_token: nil, broadcast_chat_message_fields: nil, expansions: nil, user_fields: nil, &block)
-        path = +"/2/broadcasts/{id}/chat"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless broadcast_chat_message_fields.nil?
-          query["broadcast_chat_message.fields"] = broadcast_chat_message_fields.is_a?(Array) ? broadcast_chat_message_fields.map(&:to_s).join(",") : broadcast_chat_message_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
-      end
-
-      # Send a Chat Message to a Live Broadcast
-      def send_broadcast_chat(id:, body:)
-        path = +"/2/broadcasts/{id}/chat"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Go Live on a Scheduled Broadcast
-      def go_live_scheduled_broadcast(id:)
-        path = +"/2/broadcasts/scheduled/{id}/live"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get Chat Moderators
-      def get_chat_moderators(user_fields: nil, expansions: nil, post_fields: nil)
-        path = +"/2/broadcasts/chat/moderators"
-
-        query = {}
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Add a Chat Moderator
-      def add_chat_moderator(body:)
-        path = +"/2/broadcasts/chat/moderators"
 
         query = {}
 
@@ -310,12 +112,123 @@ module Xdk
         )
       end
 
-      # List a User's Broadcasts
-      def list_user(id:, pagination_token: nil, &block)
-        path = +"/2/users/{id}/broadcasts"
+      # Get a Broadcast
+      def get_broadcast(id:, broadcast_fields: nil)
+        path = +"/2/broadcasts/{id}"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
+        unless broadcast_fields.nil?
+          query["broadcast.fields"] = broadcast_fields.is_a?(Array) ? broadcast_fields.map(&:to_s).join(",") : broadcast_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Update a Broadcast
+      def update_broadcast(id:, body:)
+        path = +"/2/broadcasts/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "PUT",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Delete a Broadcast
+      def delete_broadcast(id:)
+        path = +"/2/broadcasts/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Unmute a User in Chat
+      def unmute_chat_user(user_id:, broadcast_id: nil, host_id: nil)
+        path = +"/2/broadcasts/chat/mutes/{user_id}"
+        path.gsub!("{user_id}", URI.encode_www_form_component(user_id.to_s))
+
+        query = {}
+        unless broadcast_id.nil?
+          query["broadcast_id"] = broadcast_id.to_s
+        end
+        unless host_id.nil?
+          query["host_id"] = host_id.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # End a Broadcast
+      def update_broadcast_state(id:, body:)
+        path = +"/2/broadcasts/{id}/state"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "PUT",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # List Scheduled Broadcasts
+      def list_scheduled(max_results: nil, oldest_start_time: nil, newest_start_time: nil, pagination_token: nil, &block)
+        path = +"/2/broadcasts/scheduled"
+
+        query = {}
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless oldest_start_time.nil?
+          query["oldest_start_time"] = oldest_start_time.to_s
+        end
+        unless newest_start_time.nil?
+          query["newest_start_time"] = newest_start_time.to_s
+        end
 
         headers = {}
         enum = @client.execute_paginated(
@@ -330,10 +243,9 @@ module Xdk
         block ? enum.each(&block) : enum
       end
 
-      # Create a Broadcast on a User's Source
-      def create_user_broadcast(id:, body:)
-        path = +"/2/users/{id}/broadcasts"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+      # Create a Scheduled Broadcast
+      def create_scheduled_broadcast(body:)
+        path = +"/2/broadcasts/scheduled"
 
         query = {}
 
@@ -346,6 +258,44 @@ module Xdk
           headers: headers,
           body: body,
           binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Get a User's Broadcast
+      def get_user_broadcast(id:, broadcast_id:)
+        path = +"/2/users/{id}/broadcasts/{broadcast_id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+        path.gsub!("{broadcast_id}", URI.encode_www_form_component(broadcast_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Delete a User's Broadcast
+      def delete_user_broadcast(id:, broadcast_id:)
+        path = +"/2/users/{id}/broadcasts/{broadcast_id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+        path.gsub!("{broadcast_id}", URI.encode_www_form_component(broadcast_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
           binary_response: false
         )
       end
@@ -409,40 +359,53 @@ module Xdk
         )
       end
 
-      # Get Muted Chat Users
-      def get_chat_muted_users(max_results: nil, pagination_token: nil, broadcast_chat_mute_fields: nil, expansions: nil, user_fields: nil, &block)
-        path = +"/2/broadcasts/chat/mutes"
+      # Remove a Chat Moderator
+      def remove_chat_moderator(user_id:)
+        path = +"/2/broadcasts/chat/moderators/{user_id}"
+        path.gsub!("{user_id}", URI.encode_www_form_component(user_id.to_s))
 
         query = {}
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless broadcast_chat_mute_fields.nil?
-          query["broadcast_chat_mute.fields"] = broadcast_chat_mute_fields.is_a?(Array) ? broadcast_chat_mute_fields.map(&:to_s).join(",") : broadcast_chat_mute_fields.to_s
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Get Chat Moderators
+      def get_chat_moderators(user_fields: nil, expansions: nil, post_fields: nil)
+        path = +"/2/broadcasts/chat/moderators"
+
+        query = {}
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
         end
         unless expansions.nil?
           query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
         end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
         end
 
         headers = {}
-        enum = @client.execute_paginated(
+        @client.execute_request(
           method: "GET",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
+          query: query,
+          headers: headers,
+          binary_response: false
         )
-        block ? enum.each(&block) : enum
       end
 
-      # Mute or Time Out a User in Chat
-      def mute_chat_user(body:)
-        path = +"/2/broadcasts/chat/mutes"
+      # Add a Chat Moderator
+      def add_chat_moderator(body:)
+        path = +"/2/broadcasts/chat/moderators"
 
         query = {}
 
@@ -459,16 +422,51 @@ module Xdk
         )
       end
 
-      # End a Broadcast
-      def update_broadcast_state(id:, body:)
-        path = +"/2/broadcasts/{id}/state"
+      # Remove a Chat Message from a Live Broadcast
+      def delete_broadcast_chat_message(id:, message_id:)
+        path = +"/2/broadcasts/{id}/chat/{message_id}"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+        path.gsub!("{message_id}", URI.encode_www_form_component(message_id.to_s))
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "PUT",
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # List Stream Sources
+      def list_sources()
+        path = +"/2/sources"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Create a Stream Source
+      def create_source(body:)
+        path = +"/2/sources"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
@@ -535,139 +533,40 @@ module Xdk
         )
       end
 
-      # List Live Categories
-      def list_live_categories()
-        path = +"/2/broadcasts/categories"
+      # Get Muted Chat Users
+      def get_chat_muted_users(max_results: nil, pagination_token: nil, broadcast_chat_mute_fields: nil, expansions: nil, user_fields: nil, &block)
+        path = +"/2/broadcasts/chat/mutes"
 
         query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get the Ingest Region
-      def get_region()
-        path = +"/2/region"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Unmute a User in a Broadcast Chat
-      def unmute_broadcast_chat_user(id:, user_id:)
-        path = +"/2/broadcasts/{id}/chat/mutes/{user_id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-        path.gsub!("{user_id}", URI.encode_www_form_component(user_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Remove a Chat Moderator
-      def remove_chat_moderator(user_id:)
-        path = +"/2/broadcasts/chat/moderators/{user_id}"
-        path.gsub!("{user_id}", URI.encode_www_form_component(user_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get a Stream Source's Stream Key
-      def get_source_stream_key(id:)
-        path = +"/2/sources/{id}/stream_key"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Unmute a User in Chat
-      def unmute_chat_user(user_id:, broadcast_id: nil, host_id: nil)
-        path = +"/2/broadcasts/chat/mutes/{user_id}"
-        path.gsub!("{user_id}", URI.encode_www_form_component(user_id.to_s))
-
-        query = {}
-        unless broadcast_id.nil?
-          query["broadcast_id"] = broadcast_id.to_s
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
         end
-        unless host_id.nil?
-          query["host_id"] = host_id.to_s
+        unless broadcast_chat_mute_fields.nil?
+          query["broadcast_chat_mute.fields"] = broadcast_chat_mute_fields.is_a?(Array) ? broadcast_chat_mute_fields.map(&:to_s).join(",") : broadcast_chat_mute_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
         end
 
         headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # List Stream Sources
-      def list_sources()
-        path = +"/2/sources"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
+        enum = @client.execute_paginated(
           method: "GET",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
         )
+        block ? enum.each(&block) : enum
       end
 
-      # Create a Stream Source
-      def create_source(body:)
-        path = +"/2/sources"
+      # Mute or Time Out a User in Chat
+      def mute_chat_user(body:)
+        path = +"/2/broadcasts/chat/mutes"
 
         query = {}
 
@@ -704,34 +603,29 @@ module Xdk
         )
       end
 
-      # Remove a Chat Message from a Live Broadcast
-      def delete_broadcast_chat_message(id:, message_id:)
-        path = +"/2/broadcasts/{id}/chat/{message_id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-        path.gsub!("{message_id}", URI.encode_www_form_component(message_id.to_s))
+      # List Live Categories
+      def list_live_categories()
+        path = +"/2/broadcasts/categories"
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "DELETE",
+          method: "GET",
           path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
           binary_response: false
         )
       end
 
-      # Get a Broadcast
-      def get_broadcast(id:, broadcast_fields: nil)
-        path = +"/2/broadcasts/{id}"
+      # Get a Stream Source's Stream Key
+      def get_source_stream_key(id:)
+        path = +"/2/sources/{id}/stream_key"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
-        unless broadcast_fields.nil?
-          query["broadcast.fields"] = broadcast_fields.is_a?(Array) ? broadcast_fields.map(&:to_s).join(",") : broadcast_fields.to_s
-        end
 
         headers = {}
         @client.execute_request(
@@ -744,16 +638,34 @@ module Xdk
         )
       end
 
-      # Update a Broadcast
-      def update_broadcast(id:, body:)
-        path = +"/2/broadcasts/{id}"
+      # List a User's Stream Sources
+      def list_user_sources(id:)
+        path = +"/2/users/{id}/sources"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "PUT",
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Create a Stream Source for a User
+      def create_user_source(id:, body:)
+        path = +"/2/users/{id}/sources"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
@@ -764,10 +676,63 @@ module Xdk
         )
       end
 
-      # Delete a Broadcast
-      def delete_broadcast(id:)
-        path = +"/2/broadcasts/{id}"
+      # Get Broadcast Chat History
+      def get_broadcast_chat(id:, max_results: nil, pagination_token: nil, broadcast_chat_message_fields: nil, expansions: nil, user_fields: nil, &block)
+        path = +"/2/broadcasts/{id}/chat"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless broadcast_chat_message_fields.nil?
+          query["broadcast_chat_message.fields"] = broadcast_chat_message_fields.is_a?(Array) ? broadcast_chat_message_fields.map(&:to_s).join(",") : broadcast_chat_message_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
+      end
+
+      # Send a Chat Message to a Live Broadcast
+      def send_broadcast_chat(id:, body:)
+        path = +"/2/broadcasts/{id}/chat"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Unmute a User in a Broadcast Chat
+      def unmute_broadcast_chat_user(id:, user_id:)
+        path = +"/2/broadcasts/{id}/chat/mutes/{user_id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+        path.gsub!("{user_id}", URI.encode_www_form_component(user_id.to_s))
 
         query = {}
 
@@ -803,19 +768,54 @@ module Xdk
         )
       end
 
-      # List Scheduled Broadcasts
-      def list_scheduled(max_results: nil, oldest_start_time: nil, newest_start_time: nil, pagination_token: nil, &block)
-        path = +"/2/broadcasts/scheduled"
+      # Get the Ingest Region
+      def get_region()
+        path = +"/2/region"
 
         query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Go Live on a Scheduled Broadcast
+      def go_live_scheduled_broadcast(id:)
+        path = +"/2/broadcasts/scheduled/{id}/live"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # List Broadcasts
+      def list(ids: nil, max_results: nil, pagination_token: nil, broadcast_fields: nil, &block)
+        path = +"/2/broadcasts"
+
+        query = {}
+        unless ids.nil?
+          query["ids"] = ids.is_a?(Array) ? ids.map(&:to_s).join(",") : ids.to_s
+        end
         unless max_results.nil?
           query["max_results"] = max_results.to_s
         end
-        unless oldest_start_time.nil?
-          query["oldest_start_time"] = oldest_start_time.to_s
-        end
-        unless newest_start_time.nil?
-          query["newest_start_time"] = newest_start_time.to_s
+        unless broadcast_fields.nil?
+          query["broadcast.fields"] = broadcast_fields.is_a?(Array) ? broadcast_fields.map(&:to_s).join(",") : broadcast_fields.to_s
         end
 
         headers = {}
@@ -831,9 +831,9 @@ module Xdk
         block ? enum.each(&block) : enum
       end
 
-      # Create a Scheduled Broadcast
-      def create_scheduled_broadcast(body:)
-        path = +"/2/broadcasts/scheduled"
+      # Go Live on a Source
+      def create_broadcast(body:)
+        path = +"/2/broadcasts"
 
         query = {}
 

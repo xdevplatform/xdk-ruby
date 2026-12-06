@@ -20,19 +20,19 @@ class DirectMessagesStructureTest < Minitest::Test
     
     assert_respond_to sub, :get_events_by_conversation_id
     
-    assert_respond_to sub, :dm_conversations_media_download
-    
-    assert_respond_to sub, :get_events_by_participant_id
-    
     assert_respond_to sub, :get_events_by_id
     
     assert_respond_to sub, :delete_events
     
-    assert_respond_to sub, :create_by_participant_id
+    assert_respond_to sub, :create_conversation
+    
+    assert_respond_to sub, :get_events_by_participant_id
+    
+    assert_respond_to sub, :dm_conversations_media_download
     
     assert_respond_to sub, :get_events
     
-    assert_respond_to sub, :create_conversation
+    assert_respond_to sub, :create_by_participant_id
     
   end
   

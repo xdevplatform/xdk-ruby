@@ -18,11 +18,11 @@ class ConnectionsStructureTest < Minitest::Test
     
     assert_respond_to sub, :delete_by_endpoint
     
-    assert_respond_to sub, :delete_all
-    
     assert_respond_to sub, :get_connection_history
     
     assert_respond_to sub, :delete_by_uuids
+    
+    assert_respond_to sub, :delete_all
     
   end
   

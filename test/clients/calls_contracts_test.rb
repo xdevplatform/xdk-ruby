@@ -72,78 +72,6 @@ class CallsContractsTest < Minitest::Test
   
   
   
-  def test_contract_respond_to_scheduled_call
-    
-    mock_json = "{\"data\":{\"response\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"occurrence_start_time\":\"test_value\",\"response\":\"accepted\",\"scope\":\"all\"}")
-    
-    
-
-    result = client.calls.respond_to_scheduled_call(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/calls/scheduled/"
-  end
-  
-  
-  
-  def test_contract_leave_call
-    
-    mock_json = "{\"data\":{\"left\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-
-    result = client.calls.leave_call(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/calls/"
-  end
-  
-  
-  
   def test_contract_create_call
     
     mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"created_at\":\"test_value\",\"host_id\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"join_url\":\"test_value\",\"participant_count\":1,\"title\":\"test_value\",\"viewer_may_join\":true}}"
@@ -208,6 +136,44 @@ class CallsContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/calls/"
+  end
+  
+  
+  
+  def test_contract_respond_to_scheduled_call
+    
+    mock_json = "{\"data\":{\"response\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"occurrence_start_time\":\"test_value\",\"response\":\"accepted\",\"scope\":\"all\"}")
+    
+    
+
+    result = client.calls.respond_to_scheduled_call(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/calls/scheduled/"
   end
   
   
@@ -314,6 +280,40 @@ class CallsContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "DELETE", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/calls/scheduled/"
+  end
+  
+  
+  
+  def test_contract_leave_call
+    
+    mock_json = "{\"data\":{\"left\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+
+    result = client.calls.leave_call(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/calls/"
   end
   
   

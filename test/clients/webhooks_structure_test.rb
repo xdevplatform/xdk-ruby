@@ -18,9 +18,9 @@ class WebhooksStructureTest < Minitest::Test
     
     assert_respond_to sub, :get_stream_links
     
-    assert_respond_to sub, :validate
+    assert_respond_to sub, :get
     
-    assert_respond_to sub, :delete
+    assert_respond_to sub, :create
     
     assert_respond_to sub, :create_stream_link
     
@@ -28,9 +28,9 @@ class WebhooksStructureTest < Minitest::Test
     
     assert_respond_to sub, :create_webhook_replay_job
     
-    assert_respond_to sub, :get
+    assert_respond_to sub, :validate
     
-    assert_respond_to sub, :create
+    assert_respond_to sub, :delete
     
   end
   

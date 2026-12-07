@@ -13,6 +13,43 @@ module Xdk
         @client = client
       end
 
+      # Delete a Community Note
+      def delete(id:)
+        path = +"/2/notes/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Evaluate a Community Note
+      def evaluate(body:)
+        path = +"/2/notes/evaluate"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
       # Search for Community Notes Written
       def search_written(test_mode:, max_results: nil, pagination_token: nil, note_fields: nil, &block)
         path = +"/2/notes/search/notes_written"
@@ -39,6 +76,25 @@ module Xdk
           headers: headers
         )
         block ? enum.each(&block) : enum
+      end
+
+      # Create a Community Note
+      def create(body:)
+        path = +"/2/notes"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
       end
 
       # Search for Posts Eligible for Community Notes
@@ -85,62 +141,6 @@ module Xdk
           headers: headers
         )
         block ? enum.each(&block) : enum
-      end
-
-      # Evaluate a Community Note
-      def evaluate(body:)
-        path = +"/2/notes/evaluate"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Delete a Community Note
-      def delete(id:)
-        path = +"/2/notes/{id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Create a Community Note
-      def create(body:)
-        path = +"/2/notes"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
       end
     end
   end

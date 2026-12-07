@@ -61,6 +61,30 @@ module Xdk
         )
       end
 
+      # Download Compliance Job Results
+      def download_job_results(id:, token:, compliance_job_fields: nil)
+        path = +"/2/compliance/jobs/{id}/download"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless token.nil?
+          query["token"] = token.to_s
+        end
+        unless compliance_job_fields.nil?
+          query["compliance_job.fields"] = compliance_job_fields.is_a?(Array) ? compliance_job_fields.map(&:to_s).join(",") : compliance_job_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          binary_response: true
+        )
+      end
+
       # Upload Compliance Job Submission
       def upload_job_submission(id:, token:, body:, compliance_job_fields: nil)
         path = +"/2/compliance/jobs/{id}/upload"
@@ -84,30 +108,6 @@ module Xdk
           body: body,
           binary_request: true,
           binary_response: false
-        )
-      end
-
-      # Download Compliance Job Results
-      def download_job_results(id:, token:, compliance_job_fields: nil)
-        path = +"/2/compliance/jobs/{id}/download"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-        unless token.nil?
-          query["token"] = token.to_s
-        end
-        unless compliance_job_fields.nil?
-          query["compliance_job.fields"] = compliance_job_fields.is_a?(Array) ? compliance_job_fields.map(&:to_s).join(",") : compliance_job_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          binary_response: true
         )
       end
 

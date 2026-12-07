@@ -70,44 +70,6 @@ module Xdk
         )
       end
 
-      # Respond to a Scheduled Call
-      def respond_to_scheduled_call(id:, body:)
-        path = +"/2/calls/scheduled/{id}/rsvp"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Leave a Call
-      def leave_call(id:)
-        path = +"/2/calls/{id}/leave"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
       # Create a Call
       def create_call(body:)
         path = +"/2/calls"
@@ -150,6 +112,26 @@ module Xdk
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Respond to a Scheduled Call
+      def respond_to_scheduled_call(id:, body:)
+        path = +"/2/calls/scheduled/{id}/rsvp"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
           binary_response: false
         )
       end
@@ -225,6 +207,24 @@ module Xdk
           method: "DELETE",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Leave a Call
+      def leave_call(id:)
+        path = +"/2/calls/{id}/leave"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken"],
           query: query,
           headers: headers,
           binary_response: false

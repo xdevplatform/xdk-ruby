@@ -30,16 +30,18 @@ module Xdk
         )
       end
 
-      # Validate Webhook
-      def validate(webhook_id:)
-        path = +"/2/webhooks/{webhook_id}"
-        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
+      # Get Webhook
+      def get(webhook_config_fields: nil)
+        path = +"/2/webhooks"
 
         query = {}
+        unless webhook_config_fields.nil?
+          query["webhook_config.fields"] = webhook_config_fields.is_a?(Array) ? webhook_config_fields.map(&:to_s).join(",") : webhook_config_fields.to_s
+        end
 
         headers = {}
         @client.execute_request(
-          method: "PUT",
+          method: "GET",
           path: path,
           schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
           query: query,
@@ -48,20 +50,21 @@ module Xdk
         )
       end
 
-      # Delete Webhook
-      def delete(webhook_id:)
-        path = +"/2/webhooks/{webhook_id}"
-        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
+      # Create Webhook
+      def create(body:)
+        path = +"/2/webhooks"
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "DELETE",
+          method: "POST",
           path: path,
           schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
+          body: body,
+          binary_request: false,
           binary_response: false
         )
       end
@@ -121,18 +124,16 @@ module Xdk
         )
       end
 
-      # Get Webhook
-      def get(webhook_config_fields: nil)
-        path = +"/2/webhooks"
+      # Validate Webhook
+      def validate(webhook_id:)
+        path = +"/2/webhooks/{webhook_id}"
+        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
 
         query = {}
-        unless webhook_config_fields.nil?
-          query["webhook_config.fields"] = webhook_config_fields.is_a?(Array) ? webhook_config_fields.map(&:to_s).join(",") : webhook_config_fields.to_s
-        end
 
         headers = {}
         @client.execute_request(
-          method: "GET",
+          method: "PUT",
           path: path,
           schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
           query: query,
@@ -141,21 +142,20 @@ module Xdk
         )
       end
 
-      # Create Webhook
-      def create(body:)
-        path = +"/2/webhooks"
+      # Delete Webhook
+      def delete(webhook_id:)
+        path = +"/2/webhooks/{webhook_id}"
+        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "POST",
+          method: "DELETE",
           path: path,
           schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
-          body: body,
-          binary_request: false,
           binary_response: false
         )
       end

@@ -16,15 +16,7 @@ class ChatStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").chat
     
-    assert_respond_to sub, :get_message_request
-    
-    assert_respond_to sub, :reject_group_join_requests
-    
-    assert_respond_to sub, :reject_group_admin_request
-    
-    assert_respond_to sub, :get_settings
-    
-    assert_respond_to sub, :update_settings
+    assert_respond_to sub, :unarchive_conversation
     
     assert_respond_to sub, :get_conversation
     
@@ -32,85 +24,93 @@ class ChatStructureTest < Minitest::Test
     
     assert_respond_to sub, :delete_conversation_legacy
     
-    assert_respond_to sub, :mark_conversation_unread
-    
-    assert_respond_to sub, :update_group_admin_settings
-    
-    assert_respond_to sub, :get_group_invite
-    
     assert_respond_to sub, :get_conversation_events
     
-    assert_respond_to sub, :get_conversations
-    
-    assert_respond_to sub, :create_group_join_request
-    
-    assert_respond_to sub, :disable_group_invite
-    
-    assert_respond_to sub, :accept_message_request
-    
-    assert_respond_to sub, :get_group_admin_requests
-    
-    assert_respond_to sub, :create_group_admin_request
-    
-    assert_respond_to sub, :media_upload_append
-    
-    assert_respond_to sub, :mark_conversation_read
+    assert_respond_to sub, :enable_group_invite
     
     assert_respond_to sub, :create_conversation
-    
-    assert_respond_to sub, :send_message
-    
-    assert_respond_to sub, :update_conversation_screen_capture
-    
-    assert_respond_to sub, :add_user_public_key
-    
-    assert_respond_to sub, :delete_conversation_message_ttl
-    
-    assert_respond_to sub, :get_conversation_pinned_messages
-    
-    assert_respond_to sub, :media_download
-    
-    assert_respond_to sub, :initialize_group
-    
-    assert_respond_to sub, :mute_conversation
-    
-    assert_respond_to sub, :remove_group_members
-    
-    assert_respond_to sub, :media_upload_initialize
-    
-    assert_respond_to sub, :get_message_requests
-    
-    assert_respond_to sub, :delete_conversation
-    
-    assert_respond_to sub, :get_conversation_keys
-    
-    assert_respond_to sub, :add_conversation_keys
-    
-    assert_respond_to sub, :media_upload_finalize
-    
-    assert_respond_to sub, :add_group_members
-    
-    assert_respond_to sub, :add_group_admins
-    
-    assert_respond_to sub, :unmute_conversation
-    
-    assert_respond_to sub, :remove_group_admins
-    
-    assert_respond_to sub, :delete_messages
     
     assert_respond_to sub, :archive_conversation
     
     assert_respond_to sub, :unarchive_conversation_legacy
     
+    assert_respond_to sub, :get_conversation_pinned_messages
+    
+    assert_respond_to sub, :add_group_members
+    
+    assert_respond_to sub, :get_message_request
+    
+    assert_respond_to sub, :update_conversation_screen_capture
+    
     assert_respond_to sub, :update_conversation_message_ttl
+    
+    assert_respond_to sub, :update_group_admin_settings
+    
+    assert_respond_to sub, :add_user_public_key
+    
+    assert_respond_to sub, :mute_conversation
+    
+    assert_respond_to sub, :media_upload_finalize
+    
+    assert_respond_to sub, :get_group_invite
+    
+    assert_respond_to sub, :delete_conversation_message_ttl
+    
+    assert_respond_to sub, :delete_messages
+    
+    assert_respond_to sub, :media_upload_initialize
+    
+    assert_respond_to sub, :media_upload_append
+    
+    assert_respond_to sub, :unmute_conversation
+    
+    assert_respond_to sub, :disable_group_invite
+    
+    assert_respond_to sub, :accept_message_request
+    
+    assert_respond_to sub, :add_group_admins
+    
+    assert_respond_to sub, :get_message_requests
+    
+    assert_respond_to sub, :reject_group_join_requests
+    
+    assert_respond_to sub, :mark_conversation_unread
+    
+    assert_respond_to sub, :remove_group_admins
+    
+    assert_respond_to sub, :reject_group_admin_request
+    
+    assert_respond_to sub, :mark_conversation_read
+    
+    assert_respond_to sub, :initialize_group
+    
+    assert_respond_to sub, :send_message
+    
+    assert_respond_to sub, :get_conversation_keys
+    
+    assert_respond_to sub, :add_conversation_keys
     
     assert_respond_to sub, :approve_group_admin_request
     
+    assert_respond_to sub, :get_group_admin_requests
+    
+    assert_respond_to sub, :create_group_admin_request
+    
     assert_respond_to sub, :send_typing_indicator
     
-    assert_respond_to sub, :enable_group_invite
+    assert_respond_to sub, :delete_conversation
     
-    assert_respond_to sub, :unarchive_conversation
+    assert_respond_to sub, :media_download
+    
+    assert_respond_to sub, :remove_group_members
+    
+    assert_respond_to sub, :get_conversations
+    
+    assert_respond_to sub, :get_settings
+    
+    assert_respond_to sub, :update_settings
+    
+    assert_respond_to sub, :create_group_join_request
     
   end
   

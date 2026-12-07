@@ -16,13 +16,13 @@ class AccountActivityStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").account_activity
     
-    assert_respond_to sub, :get_subscription_count
-    
     assert_respond_to sub, :delete_subscription
     
     assert_respond_to sub, :validate_subscription
     
     assert_respond_to sub, :create_subscription
+    
+    assert_respond_to sub, :get_subscription_count
     
     assert_respond_to sub, :get_subscriptions
     

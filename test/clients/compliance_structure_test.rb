@@ -20,9 +20,9 @@ class ComplianceStructureTest < Minitest::Test
     
     assert_respond_to sub, :create_jobs
     
-    assert_respond_to sub, :upload_job_submission
-    
     assert_respond_to sub, :download_job_results
+    
+    assert_respond_to sub, :upload_job_submission
     
     assert_respond_to sub, :get_jobs_by_id
     

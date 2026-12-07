@@ -13,71 +13,6 @@ module Xdk
         @client = client
       end
 
-      # Delete a Community Note
-      def delete(id:)
-        path = +"/2/notes/{id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Evaluate a Community Note
-      def evaluate(body:)
-        path = +"/2/notes/evaluate"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Search for Community Notes Written
-      def search_written(test_mode:, max_results: nil, pagination_token: nil, note_fields: nil, &block)
-        path = +"/2/notes/search/notes_written"
-
-        query = {}
-        unless test_mode.nil?
-          query["test_mode"] = test_mode.to_s.downcase
-        end
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless note_fields.nil?
-          query["note.fields"] = note_fields.is_a?(Array) ? note_fields.map(&:to_s).join(",") : note_fields.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
-      end
-
       # Create a Community Note
       def create(body:)
         path = +"/2/notes"
@@ -141,6 +76,71 @@ module Xdk
           headers: headers
         )
         block ? enum.each(&block) : enum
+      end
+
+      # Delete a Community Note
+      def delete(id:)
+        path = +"/2/notes/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Search for Community Notes Written
+      def search_written(test_mode:, max_results: nil, pagination_token: nil, note_fields: nil, &block)
+        path = +"/2/notes/search/notes_written"
+
+        query = {}
+        unless test_mode.nil?
+          query["test_mode"] = test_mode.to_s.downcase
+        end
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless note_fields.nil?
+          query["note.fields"] = note_fields.is_a?(Array) ? note_fields.map(&:to_s).join(",") : note_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
+      end
+
+      # Evaluate a Community Note
+      def evaluate(body:)
+        path = +"/2/notes/evaluate"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
       end
     end
   end

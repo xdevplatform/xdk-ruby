@@ -13,54 +13,6 @@ module Xdk
         @client = client
       end
 
-      # Get Compliance Jobs
-      def get_jobs(type:, status: nil, compliance_job_fields: nil)
-        path = +"/2/compliance/jobs"
-
-        query = {}
-        unless type.nil?
-          query["type"] = type.to_s
-        end
-        unless status.nil?
-          query["status"] = status.to_s
-        end
-        unless compliance_job_fields.nil?
-          query["compliance_job.fields"] = compliance_job_fields.is_a?(Array) ? compliance_job_fields.map(&:to_s).join(",") : compliance_job_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Create Compliance Job
-      def create_jobs(body:, compliance_job_fields: nil)
-        path = +"/2/compliance/jobs"
-
-        query = {}
-        unless compliance_job_fields.nil?
-          query["compliance_job.fields"] = compliance_job_fields.is_a?(Array) ? compliance_job_fields.map(&:to_s).join(",") : compliance_job_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
       # Download Compliance Job Results
       def download_job_results(id:, token:, compliance_job_fields: nil)
         path = +"/2/compliance/jobs/{id}/download"
@@ -107,6 +59,54 @@ module Xdk
           headers: headers,
           body: body,
           binary_request: true,
+          binary_response: false
+        )
+      end
+
+      # Get Compliance Jobs
+      def get_jobs(type:, status: nil, compliance_job_fields: nil)
+        path = +"/2/compliance/jobs"
+
+        query = {}
+        unless type.nil?
+          query["type"] = type.to_s
+        end
+        unless status.nil?
+          query["status"] = status.to_s
+        end
+        unless compliance_job_fields.nil?
+          query["compliance_job.fields"] = compliance_job_fields.is_a?(Array) ? compliance_job_fields.map(&:to_s).join(",") : compliance_job_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Create Compliance Job
+      def create_jobs(body:, compliance_job_fields: nil)
+        path = +"/2/compliance/jobs"
+
+        query = {}
+        unless compliance_job_fields.nil?
+          query["compliance_job.fields"] = compliance_job_fields.is_a?(Array) ? compliance_job_fields.map(&:to_s).join(",") : compliance_job_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
           binary_response: false
         )
       end

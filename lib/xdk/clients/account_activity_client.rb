@@ -13,6 +13,23 @@ module Xdk
         @client = client
       end
 
+      # Get Subscription Count
+      def get_subscription_count()
+        path = +"/2/account_activity/subscriptions/count"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
       # Delete Subscription
       def delete_subscription(webhook_id:, user_id:)
         path = +"/2/account_activity/webhooks/{webhook_id}/subscriptions/{user_id}/all"
@@ -66,23 +83,6 @@ module Xdk
           headers: headers,
           body: body,
           binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Get Subscription Count
-      def get_subscription_count()
-        path = +"/2/account_activity/subscriptions/count"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
           binary_response: false
         )
       end

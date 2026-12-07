@@ -13,6 +13,23 @@ module Xdk
         @client = client
       end
 
+      # Terminate All Connections
+      def delete_all()
+        path = +"/2/connections/all"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
       # Terminate Connections by Endpoint
       def delete_by_endpoint(endpoint_id:)
         path = +"/2/connections/{endpoint_id}"
@@ -77,23 +94,6 @@ module Xdk
           headers: headers,
           body: body,
           binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Terminate All Connections
-      def delete_all()
-        path = +"/2/connections/all"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
           binary_response: false
         )
       end

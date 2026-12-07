@@ -16,33 +16,15 @@ class StreamContractsTest < Minitest::Test
   
   
   
-  def test_contract_get_rule_counts
-    
-    mock_json = "{\"data\":{\"all_project_client_apps\":[{\"rule_count\":1}],\"cap_per_client_app\":\"test_value\",\"cap_per_project\":\"test_value\",\"client_app_rules_count\":{\"client_app_id\":\"test_value\",\"rule_count\":1},\"project_rules_count\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-
-    result = client.stream.get_rule_counts(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/tweets/search/stream/rules/counts"
-  end
+  
+  
+  
+  
+  
+  
+  
+  
+  
   
   
   
@@ -116,15 +98,33 @@ class StreamContractsTest < Minitest::Test
   
   
   
-  
-  
-  
-  
-  
-  
-  
-  
-  
+  def test_contract_get_rule_counts
+    
+    mock_json = "{\"data\":{\"all_project_client_apps\":[{\"rule_count\":1}],\"cap_per_client_app\":\"test_value\",\"cap_per_project\":\"test_value\",\"client_app_rules_count\":{\"client_app_id\":\"test_value\",\"rule_count\":1},\"project_rules_count\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+
+    result = client.stream.get_rule_counts(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/tweets/search/stream/rules/counts"
+  end
   
   
   

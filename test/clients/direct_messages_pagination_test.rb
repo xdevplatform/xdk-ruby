@@ -7,7 +7,7 @@ require_relative "../test_helper"
 
 class DirectMessagesPaginationTest < Minitest::Test
   
-  def test_paginate_get_events_by_conversation_id
+  def test_paginate_get_events
     item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
     page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
     page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
@@ -23,12 +23,8 @@ class DirectMessagesPaginationTest < Minitest::Test
     client = build_test_client(adapter)
     kwargs = {}
     
-    
-    kwargs[:id] = "test_id"
-    
-    
 
-    pages = client.direct_messages.get_events_by_conversation_id(**kwargs).take(5)
+    pages = client.direct_messages.get_events(**kwargs).take(5)
     assert_equal 2, pages.length
     assert_equal 2, adapter.requests.length
     
@@ -65,7 +61,7 @@ class DirectMessagesPaginationTest < Minitest::Test
     
   end
   
-  def test_paginate_get_events
+  def test_paginate_get_events_by_conversation_id
     item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
     page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
     page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
@@ -81,8 +77,12 @@ class DirectMessagesPaginationTest < Minitest::Test
     client = build_test_client(adapter)
     kwargs = {}
     
+    
+    kwargs[:id] = "test_id"
+    
+    
 
-    pages = client.direct_messages.get_events(**kwargs).take(5)
+    pages = client.direct_messages.get_events_by_conversation_id(**kwargs).take(5)
     assert_equal 2, pages.length
     assert_equal 2, adapter.requests.length
     

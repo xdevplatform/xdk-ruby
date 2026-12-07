@@ -20,11 +20,11 @@ class CommunityNotesStructureTest < Minitest::Test
     
     assert_respond_to sub, :search_eligible_posts
     
-    assert_respond_to sub, :create
-    
     assert_respond_to sub, :evaluate
     
     assert_respond_to sub, :delete
+    
+    assert_respond_to sub, :create
     
   end
   

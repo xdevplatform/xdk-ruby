@@ -87,25 +87,6 @@ module Xdk
         block ? enum.each(&block) : enum
       end
 
-      # Create a Community Note
-      def create(body:)
-        path = +"/2/notes"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
       # Evaluate a Community Note
       def evaluate(body:)
         path = +"/2/notes/evaluate"
@@ -139,6 +120,25 @@ module Xdk
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Create a Community Note
+      def create(body:)
+        path = +"/2/notes"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
           binary_response: false
         )
       end

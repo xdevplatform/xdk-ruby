@@ -18,95 +18,95 @@ class UsersStructureTest < Minitest::Test
     
     assert_respond_to sub, :get_reposts_of_me
     
-    assert_respond_to sub, :get_following
-    
-    assert_respond_to sub, :follow_user
-    
-    assert_respond_to sub, :get_public_key
-    
-    assert_respond_to sub, :get_me
-    
-    assert_respond_to sub, :unfollow_user
-    
     assert_respond_to sub, :get_by_ids
     
-    assert_respond_to sub, :get_owned_lists
-    
-    assert_respond_to sub, :get_bookmarks_by_folder_id
-    
-    assert_respond_to sub, :get_bookmark_folders
-    
-    assert_respond_to sub, :create_bookmark_folder
-    
-    assert_respond_to sub, :get_by_usernames
-    
-    assert_respond_to sub, :get_mentions
-    
-    assert_respond_to sub, :get_public_keys
-    
-    assert_respond_to sub, :get_bookmarks
-    
-    assert_respond_to sub, :create_bookmark
-    
-    assert_respond_to sub, :get_by_id
-    
-    assert_respond_to sub, :get_list_memberships
-    
-    assert_respond_to sub, :get_muting
-    
-    assert_respond_to sub, :mute_user
-    
-    assert_respond_to sub, :get_pinned_lists
-    
-    assert_respond_to sub, :pin_list
-    
-    assert_respond_to sub, :repost_post
-    
-    assert_respond_to sub, :get_blocking
-    
-    assert_respond_to sub, :id_block
-    
-    assert_respond_to sub, :unpin_list
-    
-    assert_respond_to sub, :unmute_user
-    
     assert_respond_to sub, :get_me_following
-    
-    assert_respond_to sub, :get_liked_posts
-    
-    assert_respond_to sub, :block_dms
-    
-    assert_respond_to sub, :unrepost_post
-    
-    assert_respond_to sub, :get_affiliates
-    
-    assert_respond_to sub, :get_followers
-    
-    assert_respond_to sub, :get_me_followers
-    
-    assert_respond_to sub, :unfollow_list
-    
-    assert_respond_to sub, :get_timeline
-    
-    assert_respond_to sub, :get_posts
-    
-    assert_respond_to sub, :delete_bookmark
     
     assert_respond_to sub, :get_followed_lists
     
     assert_respond_to sub, :follow_list
     
+    assert_respond_to sub, :unpin_list
+    
+    assert_respond_to sub, :get_followers
+    
+    assert_respond_to sub, :get_list_memberships
+    
+    assert_respond_to sub, :delete_bookmark
+    
     assert_respond_to sub, :search
     
-    assert_respond_to sub, :like_post
+    assert_respond_to sub, :get_affiliates
     
-    assert_respond_to sub, :unlike_post
+    assert_respond_to sub, :unblock_dms
+    
+    assert_respond_to sub, :get_mentions
+    
+    assert_respond_to sub, :get_timeline
+    
+    assert_respond_to sub, :get_owned_lists
+    
+    assert_respond_to sub, :get_by_id
+    
+    assert_respond_to sub, :get_muting
+    
+    assert_respond_to sub, :mute_user
+    
+    assert_respond_to sub, :get_bookmarks_by_folder_id
+    
+    assert_respond_to sub, :get_pinned_lists
+    
+    assert_respond_to sub, :pin_list
+    
+    assert_respond_to sub, :get_posts
+    
+    assert_respond_to sub, :block_dms
+    
+    assert_respond_to sub, :get_public_key
+    
+    assert_respond_to sub, :get_blocking
+    
+    assert_respond_to sub, :id_block
+    
+    assert_respond_to sub, :get_public_keys
+    
+    assert_respond_to sub, :get_liked_posts
     
     assert_respond_to sub, :id_unblock
     
+    assert_respond_to sub, :unfollow_list
+    
+    assert_respond_to sub, :unfollow_user
+    
+    assert_respond_to sub, :unlike_post
+    
     assert_respond_to sub, :get_by_username
     
-    assert_respond_to sub, :unblock_dms
+    assert_respond_to sub, :repost_post
+    
+    assert_respond_to sub, :unmute_user
+    
+    assert_respond_to sub, :unrepost_post
+    
+    assert_respond_to sub, :get_bookmark_folders
+    
+    assert_respond_to sub, :create_bookmark_folder
+    
+    assert_respond_to sub, :like_post
+    
+    assert_respond_to sub, :get_following
+    
+    assert_respond_to sub, :follow_user
+    
+    assert_respond_to sub, :get_me_followers
+    
+    assert_respond_to sub, :get_bookmarks
+    
+    assert_respond_to sub, :create_bookmark
+    
+    assert_respond_to sub, :get_me
+    
+    assert_respond_to sub, :get_by_usernames
     
   end
   

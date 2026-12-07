@@ -13,32 +13,6 @@ module Xdk
         @client = client
       end
 
-      # Upload Compliance Job Submission
-      def upload_job_submission(id:, token:, body:, compliance_job_fields: nil)
-        path = +"/2/compliance/jobs/{id}/upload"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-        unless token.nil?
-          query["token"] = token.to_s
-        end
-        unless compliance_job_fields.nil?
-          query["compliance_job.fields"] = compliance_job_fields.is_a?(Array) ? compliance_job_fields.map(&:to_s).join(",") : compliance_job_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "PUT",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: true,
-          binary_response: false
-        )
-      end
-
       # Get Compliance Jobs
       def get_jobs(type:, status: nil, compliance_job_fields: nil)
         path = +"/2/compliance/jobs"
@@ -83,6 +57,32 @@ module Xdk
           headers: headers,
           body: body,
           binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Upload Compliance Job Submission
+      def upload_job_submission(id:, token:, body:, compliance_job_fields: nil)
+        path = +"/2/compliance/jobs/{id}/upload"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless token.nil?
+          query["token"] = token.to_s
+        end
+        unless compliance_job_fields.nil?
+          query["compliance_job.fields"] = compliance_job_fields.is_a?(Array) ? compliance_job_fields.map(&:to_s).join(",") : compliance_job_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "PUT",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: true,
           binary_response: false
         )
       end

@@ -13,45 +13,6 @@ module Xdk
         @client = client
       end
 
-      # Get Webhook
-      def get(webhook_config_fields: nil)
-        path = +"/2/webhooks"
-
-        query = {}
-        unless webhook_config_fields.nil?
-          query["webhook_config.fields"] = webhook_config_fields.is_a?(Array) ? webhook_config_fields.map(&:to_s).join(",") : webhook_config_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Create Webhook
-      def create(body:)
-        path = +"/2/webhooks"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
       # Get Stream Links
       def get_stream_links()
         path = +"/2/tweets/search/webhooks"
@@ -65,25 +26,6 @@ module Xdk
           schemes: ["BearerToken"],
           query: query,
           headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Create Replay Job for Webhook
-      def create_webhook_replay_job(body:)
-        path = +"/2/webhooks/replay"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
           binary_response: false
         )
       end
@@ -156,6 +98,64 @@ module Xdk
           schemes: ["BearerToken"],
           query: query,
           headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Create Replay Job for Webhook
+      def create_webhook_replay_job(body:)
+        path = +"/2/webhooks/replay"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Get Webhook
+      def get(webhook_config_fields: nil)
+        path = +"/2/webhooks"
+
+        query = {}
+        unless webhook_config_fields.nil?
+          query["webhook_config.fields"] = webhook_config_fields.is_a?(Array) ? webhook_config_fields.map(&:to_s).join(",") : webhook_config_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Create Webhook
+      def create(body:)
+        path = +"/2/webhooks"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
           binary_response: false
         )
       end

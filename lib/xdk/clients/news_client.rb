@@ -13,12 +13,20 @@ module Xdk
         @client = client
       end
 
-      # Get News Stories by ID
-      def get(id:, news_fields: nil)
-        path = +"/2/news/{id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+      # Search News
+      def search(query:, max_results: nil, max_age_hours: nil, news_fields: nil)
+        path = +"/2/news/search"
 
         query = {}
+        unless query.nil?
+          query["query"] = query.to_s
+        end
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless max_age_hours.nil?
+          query["max_age_hours"] = max_age_hours.to_s
+        end
         unless news_fields.nil?
           query["news.fields"] = news_fields.is_a?(Array) ? news_fields.map(&:to_s).join(",") : news_fields.to_s
         end
@@ -34,20 +42,12 @@ module Xdk
         )
       end
 
-      # Search News
-      def search(query:, max_results: nil, max_age_hours: nil, news_fields: nil)
-        path = +"/2/news/search"
+      # Get News Stories by ID
+      def get(id:, news_fields: nil)
+        path = +"/2/news/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
-        unless query.nil?
-          query["query"] = query.to_s
-        end
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless max_age_hours.nil?
-          query["max_age_hours"] = max_age_hours.to_s
-        end
         unless news_fields.nil?
           query["news.fields"] = news_fields.is_a?(Array) ? news_fields.map(&:to_s).join(",") : news_fields.to_s
         end

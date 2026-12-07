@@ -13,20 +13,12 @@ module Xdk
         @client = client
       end
 
-      # Search Spaces
-      def search(query:, state: nil, max_results: nil, space_fields: nil, expansions: nil, user_fields: nil, topic_fields: nil)
-        path = +"/2/spaces/search"
+      # Get Space by ID
+      def get_by_id(id:, space_fields: nil, expansions: nil, user_fields: nil, topic_fields: nil)
+        path = +"/2/spaces/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
-        unless query.nil?
-          query["query"] = query.to_s
-        end
-        unless state.nil?
-          query["state"] = state.to_s
-        end
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
         unless space_fields.nil?
           query["space.fields"] = space_fields.is_a?(Array) ? space_fields.map(&:to_s).join(",") : space_fields.to_s
         end
@@ -51,12 +43,46 @@ module Xdk
         )
       end
 
-      # Get Space by ID
-      def get_by_id(id:, space_fields: nil, expansions: nil, user_fields: nil, topic_fields: nil)
-        path = +"/2/spaces/{id}"
+      # Get Space Ticket Buyers
+      def get_buyers(id:, max_results: nil, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
+        path = +"/2/spaces/{id}/buyers"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
+      end
+
+      # Get Spaces by IDs
+      def get_by_ids(ids:, space_fields: nil, expansions: nil, user_fields: nil, topic_fields: nil)
+        path = +"/2/spaces"
+
+        query = {}
+        unless ids.nil?
+          query["ids"] = ids.is_a?(Array) ? ids.map(&:to_s).join(",") : ids.to_s
+        end
         unless space_fields.nil?
           query["space.fields"] = space_fields.is_a?(Array) ? space_fields.map(&:to_s).join(",") : space_fields.to_s
         end
@@ -113,13 +139,19 @@ module Xdk
         )
       end
 
-      # Get Spaces by IDs
-      def get_by_ids(ids:, space_fields: nil, expansions: nil, user_fields: nil, topic_fields: nil)
-        path = +"/2/spaces"
+      # Search Spaces
+      def search(query:, state: nil, max_results: nil, space_fields: nil, expansions: nil, user_fields: nil, topic_fields: nil)
+        path = +"/2/spaces/search"
 
         query = {}
-        unless ids.nil?
-          query["ids"] = ids.is_a?(Array) ? ids.map(&:to_s).join(",") : ids.to_s
+        unless query.nil?
+          query["query"] = query.to_s
+        end
+        unless state.nil?
+          query["state"] = state.to_s
+        end
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
         end
         unless space_fields.nil?
           query["space.fields"] = space_fields.is_a?(Array) ? space_fields.map(&:to_s).join(",") : space_fields.to_s
@@ -178,38 +210,6 @@ module Xdk
           method: "GET",
           path: path,
           schemes: ["BearerToken", "OAuth2UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
-      end
-
-      # Get Space Ticket Buyers
-      def get_buyers(id:, max_results: nil, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
-        path = +"/2/spaces/{id}/buyers"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken"],
           pagination_param: "pagination_token",
           initial_token: pagination_token,
           base_query: query,

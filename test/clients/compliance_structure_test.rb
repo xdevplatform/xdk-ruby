@@ -16,11 +16,11 @@ class ComplianceStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").compliance
     
-    assert_respond_to sub, :upload_job_submission
-    
     assert_respond_to sub, :get_jobs
     
     assert_respond_to sub, :create_jobs
+    
+    assert_respond_to sub, :upload_job_submission
     
     assert_respond_to sub, :download_job_results
     

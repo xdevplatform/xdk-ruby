@@ -13,24 +13,6 @@ module Xdk
         @client = client
       end
 
-      # Publish Article
-      def article_publish(article_id:)
-        path = +"/2/articles/{article_id}/publish"
-        path.gsub!("{article_id}", URI.encode_www_form_component(article_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
       # Create Draft Article
       def article_create_draft(body:)
         path = +"/2/articles/draft"
@@ -46,6 +28,24 @@ module Xdk
           headers: headers,
           body: body,
           binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Publish Article
+      def article_publish(article_id:)
+        path = +"/2/articles/{article_id}/publish"
+        path.gsub!("{article_id}", URI.encode_www_form_component(article_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
           binary_response: false
         )
       end

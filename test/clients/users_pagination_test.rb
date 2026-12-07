@@ -32,7 +32,32 @@ class UsersPaginationTest < Minitest::Test
     
   end
   
-  def test_paginate_get_following
+  def test_paginate_get_me_following
+    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
+    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
+    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
+
+    adapter = MockHttpAdapter.new do |_req, count|
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: count == 1 ? page1 : page2
+      )
+    end
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+
+    pages = client.users.get_me_following(**kwargs).take(5)
+    assert_equal 2, pages.length
+    assert_equal 2, adapter.requests.length
+    
+    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
+    
+  end
+  
+  def test_paginate_get_followed_lists
     item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
     page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
     page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
@@ -53,7 +78,181 @@ class UsersPaginationTest < Minitest::Test
     
     
 
-    pages = client.users.get_following(**kwargs).take(5)
+    pages = client.users.get_followed_lists(**kwargs).take(5)
+    assert_equal 2, pages.length
+    assert_equal 2, adapter.requests.length
+    
+    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
+    
+  end
+  
+  def test_paginate_get_followers
+    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
+    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
+    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
+
+    adapter = MockHttpAdapter.new do |_req, count|
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: count == 1 ? page1 : page2
+      )
+    end
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+
+    pages = client.users.get_followers(**kwargs).take(5)
+    assert_equal 2, pages.length
+    assert_equal 2, adapter.requests.length
+    
+    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
+    
+  end
+  
+  def test_paginate_get_list_memberships
+    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
+    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
+    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
+
+    adapter = MockHttpAdapter.new do |_req, count|
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: count == 1 ? page1 : page2
+      )
+    end
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+
+    pages = client.users.get_list_memberships(**kwargs).take(5)
+    assert_equal 2, pages.length
+    assert_equal 2, adapter.requests.length
+    
+    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
+    
+  end
+  
+  def test_paginate_search
+    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
+    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
+    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
+
+    adapter = MockHttpAdapter.new do |_req, count|
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: count == 1 ? page1 : page2
+      )
+    end
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:query] = "test_query"
+    
+    
+
+    pages = client.users.search(**kwargs).take(5)
+    assert_equal 2, pages.length
+    assert_equal 2, adapter.requests.length
+    
+    assert_includes adapter.requests[1][:url], "next_token=tok_2"
+    
+  end
+  
+  def test_paginate_get_affiliates
+    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
+    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
+    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
+
+    adapter = MockHttpAdapter.new do |_req, count|
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: count == 1 ? page1 : page2
+      )
+    end
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+
+    pages = client.users.get_affiliates(**kwargs).take(5)
+    assert_equal 2, pages.length
+    assert_equal 2, adapter.requests.length
+    
+    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
+    
+  end
+  
+  def test_paginate_get_mentions
+    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
+    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
+    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
+
+    adapter = MockHttpAdapter.new do |_req, count|
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: count == 1 ? page1 : page2
+      )
+    end
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+
+    pages = client.users.get_mentions(**kwargs).take(5)
+    assert_equal 2, pages.length
+    assert_equal 2, adapter.requests.length
+    
+    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
+    
+  end
+  
+  def test_paginate_get_timeline
+    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
+    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
+    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
+
+    adapter = MockHttpAdapter.new do |_req, count|
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: count == 1 ? page1 : page2
+      )
+    end
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+
+    pages = client.users.get_timeline(**kwargs).take(5)
     assert_equal 2, pages.length
     assert_equal 2, adapter.requests.length
     
@@ -83,6 +282,35 @@ class UsersPaginationTest < Minitest::Test
     
 
     pages = client.users.get_owned_lists(**kwargs).take(5)
+    assert_equal 2, pages.length
+    assert_equal 2, adapter.requests.length
+    
+    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
+    
+  end
+  
+  def test_paginate_get_muting
+    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
+    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
+    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
+
+    adapter = MockHttpAdapter.new do |_req, count|
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: count == 1 ? page1 : page2
+      )
+    end
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+
+    pages = client.users.get_muting(**kwargs).take(5)
     assert_equal 2, pages.length
     assert_equal 2, adapter.requests.length
     
@@ -123,36 +351,7 @@ class UsersPaginationTest < Minitest::Test
     
   end
   
-  def test_paginate_get_bookmark_folders
-    item_json = "{\"id\":\"test_value\",\"name\":\"test_value\"}"
-    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
-    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
-
-    adapter = MockHttpAdapter.new do |_req, count|
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: count == 1 ? page1 : page2
-      )
-    end
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-
-    pages = client.users.get_bookmark_folders(**kwargs).take(5)
-    assert_equal 2, pages.length
-    assert_equal 2, adapter.requests.length
-    
-    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
-    
-  end
-  
-  def test_paginate_get_mentions
+  def test_paginate_get_posts
     item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
     page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
     page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
@@ -173,94 +372,7 @@ class UsersPaginationTest < Minitest::Test
     
     
 
-    pages = client.users.get_mentions(**kwargs).take(5)
-    assert_equal 2, pages.length
-    assert_equal 2, adapter.requests.length
-    
-    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
-    
-  end
-  
-  def test_paginate_get_bookmarks
-    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
-    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
-    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
-
-    adapter = MockHttpAdapter.new do |_req, count|
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: count == 1 ? page1 : page2
-      )
-    end
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-
-    pages = client.users.get_bookmarks(**kwargs).take(5)
-    assert_equal 2, pages.length
-    assert_equal 2, adapter.requests.length
-    
-    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
-    
-  end
-  
-  def test_paginate_get_list_memberships
-    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
-    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
-    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
-
-    adapter = MockHttpAdapter.new do |_req, count|
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: count == 1 ? page1 : page2
-      )
-    end
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-
-    pages = client.users.get_list_memberships(**kwargs).take(5)
-    assert_equal 2, pages.length
-    assert_equal 2, adapter.requests.length
-    
-    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
-    
-  end
-  
-  def test_paginate_get_muting
-    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
-    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
-    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
-
-    adapter = MockHttpAdapter.new do |_req, count|
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: count == 1 ? page1 : page2
-      )
-    end
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-
-    pages = client.users.get_muting(**kwargs).take(5)
+    pages = client.users.get_posts(**kwargs).take(5)
     assert_equal 2, pages.length
     assert_equal 2, adapter.requests.length
     
@@ -297,31 +409,6 @@ class UsersPaginationTest < Minitest::Test
     
   end
   
-  def test_paginate_get_me_following
-    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
-    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
-    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
-
-    adapter = MockHttpAdapter.new do |_req, count|
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: count == 1 ? page1 : page2
-      )
-    end
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-
-    pages = client.users.get_me_following(**kwargs).take(5)
-    assert_equal 2, pages.length
-    assert_equal 2, adapter.requests.length
-    
-    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
-    
-  end
-  
   def test_paginate_get_liked_posts
     item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
     page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
@@ -351,8 +438,8 @@ class UsersPaginationTest < Minitest::Test
     
   end
   
-  def test_paginate_get_affiliates
-    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
+  def test_paginate_get_bookmark_folders
+    item_json = "{\"id\":\"test_value\",\"name\":\"test_value\"}"
     page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
     page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
 
@@ -372,7 +459,7 @@ class UsersPaginationTest < Minitest::Test
     
     
 
-    pages = client.users.get_affiliates(**kwargs).take(5)
+    pages = client.users.get_bookmark_folders(**kwargs).take(5)
     assert_equal 2, pages.length
     assert_equal 2, adapter.requests.length
     
@@ -380,7 +467,7 @@ class UsersPaginationTest < Minitest::Test
     
   end
   
-  def test_paginate_get_followers
+  def test_paginate_get_following
     item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
     page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
     page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
@@ -401,7 +488,7 @@ class UsersPaginationTest < Minitest::Test
     
     
 
-    pages = client.users.get_followers(**kwargs).take(5)
+    pages = client.users.get_following(**kwargs).take(5)
     assert_equal 2, pages.length
     assert_equal 2, adapter.requests.length
     
@@ -434,7 +521,7 @@ class UsersPaginationTest < Minitest::Test
     
   end
   
-  def test_paginate_get_timeline
+  def test_paginate_get_bookmarks
     item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
     page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
     page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
@@ -455,98 +542,11 @@ class UsersPaginationTest < Minitest::Test
     
     
 
-    pages = client.users.get_timeline(**kwargs).take(5)
+    pages = client.users.get_bookmarks(**kwargs).take(5)
     assert_equal 2, pages.length
     assert_equal 2, adapter.requests.length
     
     assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
-    
-  end
-  
-  def test_paginate_get_posts
-    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
-    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
-    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
-
-    adapter = MockHttpAdapter.new do |_req, count|
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: count == 1 ? page1 : page2
-      )
-    end
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-
-    pages = client.users.get_posts(**kwargs).take(5)
-    assert_equal 2, pages.length
-    assert_equal 2, adapter.requests.length
-    
-    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
-    
-  end
-  
-  def test_paginate_get_followed_lists
-    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
-    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
-    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
-
-    adapter = MockHttpAdapter.new do |_req, count|
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: count == 1 ? page1 : page2
-      )
-    end
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-
-    pages = client.users.get_followed_lists(**kwargs).take(5)
-    assert_equal 2, pages.length
-    assert_equal 2, adapter.requests.length
-    
-    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
-    
-  end
-  
-  def test_paginate_search
-    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
-    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
-    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
-
-    adapter = MockHttpAdapter.new do |_req, count|
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: count == 1 ? page1 : page2
-      )
-    end
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:query] = "test_query"
-    
-    
-
-    pages = client.users.search(**kwargs).take(5)
-    assert_equal 2, pages.length
-    assert_equal 2, adapter.requests.length
-    
-    assert_includes adapter.requests[1][:url], "next_token=tok_2"
     
   end
   

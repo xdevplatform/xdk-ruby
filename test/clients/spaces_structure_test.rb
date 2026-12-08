@@ -16,17 +16,17 @@ class SpacesStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").spaces
     
-    assert_respond_to sub, :get_buyers
-    
-    assert_respond_to sub, :get_by_creator_ids
+    assert_respond_to sub, :get_by_ids
     
     assert_respond_to sub, :search
     
     assert_respond_to sub, :get_by_id
     
-    assert_respond_to sub, :get_by_ids
-    
     assert_respond_to sub, :get_posts
+    
+    assert_respond_to sub, :get_buyers
+    
+    assert_respond_to sub, :get_by_creator_ids
     
   end
   

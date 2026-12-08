@@ -8,44 +8,6 @@ require_relative "../test_helper"
 class DirectMessagesContractsTest < Minitest::Test
   
   
-  def test_contract_create_by_participant_id
-    
-    mock_json = "{\"data\":{\"dm_conversation_id\":\"test_value\",\"dm_event_id\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 201,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:participant_id] = "test_participant_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"attachments\":[{\"media_id\":\"1234567890\"}],\"text\":\"Hello from XDK!\"}")
-    
-    
-
-    result = client.direct_messages.create_by_participant_id(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/dm_conversations/with/"
-  end
-  
-  
-  
   def test_contract_dm_conversations_media_download
     
     expected_body = "\x00\x01XDK\xff".b
@@ -84,6 +46,74 @@ class DirectMessagesContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/dm_conversations/media/"
+  end
+  
+  
+  
+  def test_contract_get_events_by_id
+    
+    mock_json = "{\"data\":{\"attachments\":{\"card_ids\":[\"test_value\"],\"media_keys\":[\"test_value\"]},\"created_at\":\"2025-01-15T12:00:00.000Z\",\"dm_conversation_id\":\"test_value\",\"entities\":{\"cashtags\":[{\"end\":1,\"start\":1,\"tag\":\"test_value\"}],\"hashtags\":[{\"end\":1,\"start\":1,\"tag\":\"test_value\"}],\"mentions\":[{\"end\":1,\"id\":\"1234567890\",\"start\":1,\"username\":\"XDevelopers\"}],\"urls\":[{\"end\":1,\"start\":1,\"url\":\"test_value\"}]},\"event_type\":\"test_value\",\"id\":\"1234567890\",\"participant_ids\":[\"test_value\"],\"referenced_posts\":[{\"id\":\"1234567890\"}],\"sender_id\":\"test_value\",\"text\":\"Hello from XDK!\"},\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:event_id] = "test_event_id"
+    
+    
+    
+
+    result = client.direct_messages.get_events_by_id(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/dm_events/"
+  end
+  
+  
+  
+  def test_contract_delete_events
+    
+    mock_json = "{\"data\":{\"deleted\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:event_id] = "test_event_id"
+    
+    
+    
+
+    result = client.direct_messages.delete_events(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/dm_events/"
   end
   
   
@@ -160,40 +190,6 @@ class DirectMessagesContractsTest < Minitest::Test
   
   
   
-  def test_contract_get_events_by_conversation_id
-    
-    mock_json = "{\"data\":[{\"attachments\":{},\"created_at\":\"2025-01-15T12:00:00.000Z\",\"dm_conversation_id\":\"test_value\",\"entities\":{},\"event_type\":\"test_value\",\"id\":\"1234567890\",\"participant_ids\":[\"test_value\"],\"referenced_posts\":[{\"id\":\"1234567890\"}],\"sender_id\":\"test_value\",\"text\":\"Hello from XDK!\"}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"result_count\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-
-    result = client.direct_messages.get_events_by_conversation_id(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/dm_conversations/"
-  end
-  
-  
-  
   def test_contract_get_events
     
     mock_json = "{\"data\":[{\"attachments\":{},\"created_at\":\"2025-01-15T12:00:00.000Z\",\"dm_conversation_id\":\"test_value\",\"entities\":{},\"event_type\":\"test_value\",\"id\":\"1234567890\",\"participant_ids\":[\"test_value\"],\"referenced_posts\":[{\"id\":\"1234567890\"}],\"sender_id\":\"test_value\",\"text\":\"Hello from XDK!\"}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"result_count\":1}}"
@@ -220,74 +216,6 @@ class DirectMessagesContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/dm_events"
-  end
-  
-  
-  
-  def test_contract_get_events_by_id
-    
-    mock_json = "{\"data\":{\"attachments\":{\"card_ids\":[\"test_value\"],\"media_keys\":[\"test_value\"]},\"created_at\":\"2025-01-15T12:00:00.000Z\",\"dm_conversation_id\":\"test_value\",\"entities\":{\"cashtags\":[{\"end\":1,\"start\":1,\"tag\":\"test_value\"}],\"hashtags\":[{\"end\":1,\"start\":1,\"tag\":\"test_value\"}],\"mentions\":[{\"end\":1,\"id\":\"1234567890\",\"start\":1,\"username\":\"XDevelopers\"}],\"urls\":[{\"end\":1,\"start\":1,\"url\":\"test_value\"}]},\"event_type\":\"test_value\",\"id\":\"1234567890\",\"participant_ids\":[\"test_value\"],\"referenced_posts\":[{\"id\":\"1234567890\"}],\"sender_id\":\"test_value\",\"text\":\"Hello from XDK!\"},\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:event_id] = "test_event_id"
-    
-    
-    
-
-    result = client.direct_messages.get_events_by_id(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/dm_events/"
-  end
-  
-  
-  
-  def test_contract_delete_events
-    
-    mock_json = "{\"data\":{\"deleted\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:event_id] = "test_event_id"
-    
-    
-    
-
-    result = client.direct_messages.delete_events(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/dm_events/"
   end
   
   
@@ -322,6 +250,78 @@ class DirectMessagesContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/dm_conversations"
+  end
+  
+  
+  
+  def test_contract_create_by_participant_id
+    
+    mock_json = "{\"data\":{\"dm_conversation_id\":\"test_value\",\"dm_event_id\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 201,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:participant_id] = "test_participant_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"attachments\":[{\"media_id\":\"1234567890\"}],\"text\":\"Hello from XDK!\"}")
+    
+    
+
+    result = client.direct_messages.create_by_participant_id(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/dm_conversations/with/"
+  end
+  
+  
+  
+  def test_contract_get_events_by_conversation_id
+    
+    mock_json = "{\"data\":[{\"attachments\":{},\"created_at\":\"2025-01-15T12:00:00.000Z\",\"dm_conversation_id\":\"test_value\",\"entities\":{},\"event_type\":\"test_value\",\"id\":\"1234567890\",\"participant_ids\":[\"test_value\"],\"referenced_posts\":[{\"id\":\"1234567890\"}],\"sender_id\":\"test_value\",\"text\":\"Hello from XDK!\"}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"result_count\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+
+    result = client.direct_messages.get_events_by_conversation_id(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/dm_conversations/"
   end
   
   

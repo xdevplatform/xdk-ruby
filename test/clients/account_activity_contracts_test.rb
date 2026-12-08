@@ -38,9 +38,9 @@ class AccountActivityContractsTest < Minitest::Test
   
   
   
-  def test_contract_delete_subscription
+  def test_contract_get_subscriptions
     
-    mock_json = "{\"data\":{\"subscribed\":true}}"
+    mock_json = "{\"data\":{\"application_id\":\"test_value\",\"subscriptions\":[{}],\"webhook_id\":\"test_value\",\"webhook_url\":\"test_value\"}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -58,19 +58,15 @@ class AccountActivityContractsTest < Minitest::Test
     
     
     
-    kwargs[:user_id] = "test_user_id"
-    
-    
-    
 
-    result = client.account_activity.delete_subscription(**kwargs)
+    result = client.account_activity.get_subscriptions(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/account_activity/webhooks/"
   end
   
@@ -148,9 +144,9 @@ class AccountActivityContractsTest < Minitest::Test
   
   
   
-  def test_contract_get_subscriptions
+  def test_contract_delete_subscription
     
-    mock_json = "{\"data\":{\"application_id\":\"test_value\",\"subscriptions\":[{}],\"webhook_id\":\"test_value\",\"webhook_url\":\"test_value\"}}"
+    mock_json = "{\"data\":{\"subscribed\":true}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -168,15 +164,19 @@ class AccountActivityContractsTest < Minitest::Test
     
     
     
+    kwargs[:user_id] = "test_user_id"
+    
+    
+    
 
-    result = client.account_activity.get_subscriptions(**kwargs)
+    result = client.account_activity.delete_subscription(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
+    assert_equal "DELETE", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/account_activity/webhooks/"
   end
   

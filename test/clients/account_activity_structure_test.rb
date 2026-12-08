@@ -18,13 +18,13 @@ class AccountActivityStructureTest < Minitest::Test
     
     assert_respond_to sub, :get_subscription_count
     
-    assert_respond_to sub, :delete_subscription
+    assert_respond_to sub, :get_subscriptions
     
     assert_respond_to sub, :validate_subscription
     
     assert_respond_to sub, :create_subscription
     
-    assert_respond_to sub, :get_subscriptions
+    assert_respond_to sub, :delete_subscription
     
   end
   

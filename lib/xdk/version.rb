@@ -4,6 +4,6 @@
 # frozen_string_literal: true
 
 module Xdk
-  VERSION = "0.3.0"
-  USER_AGENT = "xdk-ruby/0.3.0"
+  VERSION = "0.3.1"
+  USER_AGENT = "xdk-ruby/0.3.1"
 end

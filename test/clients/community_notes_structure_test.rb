@@ -16,8 +16,6 @@ class CommunityNotesStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").community_notes
     
-    assert_respond_to sub, :create
-    
     assert_respond_to sub, :search_eligible_posts
     
     assert_respond_to sub, :delete
@@ -25,6 +23,8 @@ class CommunityNotesStructureTest < Minitest::Test
     assert_respond_to sub, :search_written
     
     assert_respond_to sub, :evaluate
+    
+    assert_respond_to sub, :create
     
   end
   

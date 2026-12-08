@@ -13,25 +13,6 @@ module Xdk
         @client = client
       end
 
-      # Create a Community Note
-      def create(body:)
-        path = +"/2/notes"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
       # Search for Posts Eligible for Community Notes
       def search_eligible_posts(test_mode:, max_results: nil, pagination_token: nil, post_selection: nil, post_fields: nil, expansions: nil, user_fields: nil, media_fields: nil, poll_fields: nil, place_fields: nil, &block)
         path = +"/2/notes/search/posts_eligible_for_notes"
@@ -127,6 +108,25 @@ module Xdk
       # Evaluate a Community Note
       def evaluate(body:)
         path = +"/2/notes/evaluate"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Create a Community Note
+      def create(body:)
+        path = +"/2/notes"
 
         query = {}
 

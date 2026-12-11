@@ -16,23 +16,23 @@ class DirectMessagesStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").direct_messages
     
+    assert_respond_to sub, :get_events
+    
+    assert_respond_to sub, :get_events_by_participant_id
+    
+    assert_respond_to sub, :create_by_conversation_id
+    
+    assert_respond_to sub, :get_events_by_conversation_id
+    
+    assert_respond_to sub, :create_conversation
+    
     assert_respond_to sub, :dm_conversations_media_download
+    
+    assert_respond_to sub, :create_by_participant_id
     
     assert_respond_to sub, :get_events_by_id
     
     assert_respond_to sub, :delete_events
-    
-    assert_respond_to sub, :create_by_conversation_id
-    
-    assert_respond_to sub, :get_events_by_participant_id
-    
-    assert_respond_to sub, :get_events
-    
-    assert_respond_to sub, :create_conversation
-    
-    assert_respond_to sub, :create_by_participant_id
-    
-    assert_respond_to sub, :get_events_by_conversation_id
     
   end
   

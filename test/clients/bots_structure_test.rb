@@ -16,13 +16,13 @@ class BotsStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").bots
     
-    assert_respond_to sub, :rotate_bot_token
-    
-    assert_respond_to sub, :revoke_bot_token
-    
     assert_respond_to sub, :get
     
     assert_respond_to sub, :create_bot
+    
+    assert_respond_to sub, :rotate_bot_token
+    
+    assert_respond_to sub, :revoke_bot_token
     
     assert_respond_to sub, :update_bot
     

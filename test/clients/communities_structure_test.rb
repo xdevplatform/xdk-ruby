@@ -16,9 +16,9 @@ class CommunitiesStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").communities
     
-    assert_respond_to sub, :get_by_id
-    
     assert_respond_to sub, :search
+    
+    assert_respond_to sub, :get_by_id
     
   end
   

@@ -16,9 +16,9 @@ class TrendsStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").trends
     
-    assert_respond_to sub, :get_locations
-    
     assert_respond_to sub, :get_by_woeid
+    
+    assert_respond_to sub, :get_locations
     
     assert_respond_to sub, :get_personalized
     

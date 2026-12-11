@@ -13,32 +13,17 @@ module Xdk
         @client = client
       end
 
-      # Download DM Media
-      def dm_conversations_media_download(dm_id:, media_id:, resource_id:)
-        path = +"/2/dm_conversations/media/{dm_id}/{media_id}/{resource_id}"
-        path.gsub!("{dm_id}", URI.encode_www_form_component(dm_id.to_s))
-        path.gsub!("{media_id}", URI.encode_www_form_component(media_id.to_s))
-        path.gsub!("{resource_id}", URI.encode_www_form_component(resource_id.to_s))
+      # Get DM Events
+      def get_events(max_results: nil, pagination_token: nil, event_types: nil, dm_event_fields: nil, expansions: nil, user_fields: nil, post_fields: nil, media_fields: nil, &block)
+        path = +"/2/dm_events"
 
         query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: true
-        )
-      end
-
-      # Get DM Event by ID
-      def get_events_by_id(event_id:, dm_event_fields: nil, expansions: nil, user_fields: nil, post_fields: nil, media_fields: nil)
-        path = +"/2/dm_events/{event_id}"
-        path.gsub!("{event_id}", URI.encode_www_form_component(event_id.to_s))
-
-        query = {}
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless event_types.nil?
+          query["event_types"] = event_types.is_a?(Array) ? event_types.map(&:to_s).join(",") : event_types.to_s
+        end
         unless dm_event_fields.nil?
           query["dm_event.fields"] = dm_event_fields.is_a?(Array) ? dm_event_fields.map(&:to_s).join(",") : dm_event_fields.to_s
         end
@@ -56,52 +41,16 @@ module Xdk
         end
 
         headers = {}
-        @client.execute_request(
+        enum = @client.execute_paginated(
           method: "GET",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
         )
-      end
-
-      # Delete DM Event
-      def delete_events(event_id:)
-        path = +"/2/dm_events/{event_id}"
-        path.gsub!("{event_id}", URI.encode_www_form_component(event_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Create DM Message by Conversation ID
-      def create_by_conversation_id(dm_conversation_id:, body:)
-        path = +"/2/dm_conversations/{dm_conversation_id}/messages"
-        path.gsub!("{dm_conversation_id}", URI.encode_www_form_component(dm_conversation_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
+        block ? enum.each(&block) : enum
       end
 
       # Get DM Events by Participant ID
@@ -145,9 +94,30 @@ module Xdk
         block ? enum.each(&block) : enum
       end
 
-      # Get DM Events
-      def get_events(max_results: nil, pagination_token: nil, event_types: nil, dm_event_fields: nil, expansions: nil, user_fields: nil, post_fields: nil, media_fields: nil, &block)
-        path = +"/2/dm_events"
+      # Create DM Message by Conversation ID
+      def create_by_conversation_id(dm_conversation_id:, body:)
+        path = +"/2/dm_conversations/{dm_conversation_id}/messages"
+        path.gsub!("{dm_conversation_id}", URI.encode_www_form_component(dm_conversation_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Get DM Events by Conversation ID
+      def get_events_by_conversation_id(id:, max_results: nil, pagination_token: nil, event_types: nil, dm_event_fields: nil, expansions: nil, user_fields: nil, post_fields: nil, media_fields: nil, &block)
+        path = +"/2/dm_conversations/{id}/dm_events"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
         unless max_results.nil?
@@ -204,6 +174,26 @@ module Xdk
         )
       end
 
+      # Download DM Media
+      def dm_conversations_media_download(dm_id:, media_id:, resource_id:)
+        path = +"/2/dm_conversations/media/{dm_id}/{media_id}/{resource_id}"
+        path.gsub!("{dm_id}", URI.encode_www_form_component(dm_id.to_s))
+        path.gsub!("{media_id}", URI.encode_www_form_component(media_id.to_s))
+        path.gsub!("{resource_id}", URI.encode_www_form_component(resource_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: true
+        )
+      end
+
       # Create DM Message by Participant ID
       def create_by_participant_id(participant_id:, body:)
         path = +"/2/dm_conversations/with/{participant_id}/messages"
@@ -224,18 +214,12 @@ module Xdk
         )
       end
 
-      # Get DM Events by Conversation ID
-      def get_events_by_conversation_id(id:, max_results: nil, pagination_token: nil, event_types: nil, dm_event_fields: nil, expansions: nil, user_fields: nil, post_fields: nil, media_fields: nil, &block)
-        path = +"/2/dm_conversations/{id}/dm_events"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+      # Get DM Event by ID
+      def get_events_by_id(event_id:, dm_event_fields: nil, expansions: nil, user_fields: nil, post_fields: nil, media_fields: nil)
+        path = +"/2/dm_events/{event_id}"
+        path.gsub!("{event_id}", URI.encode_www_form_component(event_id.to_s))
 
         query = {}
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless event_types.nil?
-          query["event_types"] = event_types.is_a?(Array) ? event_types.map(&:to_s).join(",") : event_types.to_s
-        end
         unless dm_event_fields.nil?
           query["dm_event.fields"] = dm_event_fields.is_a?(Array) ? dm_event_fields.map(&:to_s).join(",") : dm_event_fields.to_s
         end
@@ -253,16 +237,32 @@ module Xdk
         end
 
         headers = {}
-        enum = @client.execute_paginated(
+        @client.execute_request(
           method: "GET",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
+          query: query,
+          headers: headers,
+          binary_response: false
         )
-        block ? enum.each(&block) : enum
+      end
+
+      # Delete DM Event
+      def delete_events(event_id:)
+        path = +"/2/dm_events/{event_id}"
+        path.gsub!("{event_id}", URI.encode_www_form_component(event_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
       end
     end
   end

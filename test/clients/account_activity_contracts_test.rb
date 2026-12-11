@@ -8,9 +8,9 @@ require_relative "../test_helper"
 class AccountActivityContractsTest < Minitest::Test
   
   
-  def test_contract_get_subscription_count
+  def test_contract_delete_subscription
     
-    mock_json = "{\"data\":{\"account_name\":\"test_value\",\"provisioned_count\":\"test_value\",\"subscriptions_count_all\":\"test_value\",\"subscriptions_count_direct_messages\":\"test_value\"}}"
+    mock_json = "{\"data\":{\"subscribed\":true}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -24,16 +24,24 @@ class AccountActivityContractsTest < Minitest::Test
     kwargs = {}
     
     
+    kwargs[:webhook_id] = "test_webhook_id"
+    
+    
+    
+    kwargs[:user_id] = "test_user_id"
+    
+    
+    
 
-    result = client.account_activity.get_subscription_count(**kwargs)
+    result = client.account_activity.delete_subscription(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/account_activity/subscriptions/count"
+    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/account_activity/webhooks/"
   end
   
   
@@ -68,6 +76,36 @@ class AccountActivityContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/account_activity/webhooks/"
+  end
+  
+  
+  
+  def test_contract_get_subscription_count
+    
+    mock_json = "{\"data\":{\"account_name\":\"test_value\",\"provisioned_count\":\"test_value\",\"subscriptions_count_all\":\"test_value\",\"subscriptions_count_direct_messages\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+
+    result = client.account_activity.get_subscription_count(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/account_activity/subscriptions/count"
   end
   
   
@@ -139,44 +177,6 @@ class AccountActivityContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/account_activity/webhooks/"
-  end
-  
-  
-  
-  def test_contract_delete_subscription
-    
-    mock_json = "{\"data\":{\"subscribed\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:webhook_id] = "test_webhook_id"
-    
-    
-    
-    kwargs[:user_id] = "test_user_id"
-    
-    
-    
-
-    result = client.account_activity.delete_subscription(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/account_activity/webhooks/"
   end
   

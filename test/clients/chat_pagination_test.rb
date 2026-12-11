@@ -7,35 +7,6 @@ require_relative "../test_helper"
 
 class ChatPaginationTest < Minitest::Test
   
-  def test_paginate_get_conversation_events
-    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
-    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
-    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
-
-    adapter = MockHttpAdapter.new do |_req, count|
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: count == 1 ? page1 : page2
-      )
-    end
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-
-    pages = client.chat.get_conversation_events(**kwargs).take(5)
-    assert_equal 2, pages.length
-    assert_equal 2, adapter.requests.length
-    
-    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
-    
-  end
-  
   def test_paginate_get_message_requests
     item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
     page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
@@ -79,6 +50,35 @@ class ChatPaginationTest < Minitest::Test
     
 
     pages = client.chat.get_conversations(**kwargs).take(5)
+    assert_equal 2, pages.length
+    assert_equal 2, adapter.requests.length
+    
+    assert_includes adapter.requests[1][:url], "pagination_token=tok_2"
+    
+  end
+  
+  def test_paginate_get_conversation_events
+    item_json = "{\"id\": \"1\", \"name\": \"Item 1\"}"
+    page1 = "{\"data\":[#{item_json},#{item_json}],\"meta\":{\"next_token\":\"tok_2\",\"result_count\":2}}"
+    page2 = "{\"data\":[#{item_json}],\"meta\":{\"result_count\":1}}"
+
+    adapter = MockHttpAdapter.new do |_req, count|
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: count == 1 ? page1 : page2
+      )
+    end
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+
+    pages = client.chat.get_conversation_events(**kwargs).take(5)
     assert_equal 2, pages.length
     assert_equal 2, adapter.requests.length
     

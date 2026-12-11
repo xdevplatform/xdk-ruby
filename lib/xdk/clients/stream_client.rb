@@ -13,225 +13,6 @@ module Xdk
         @client = client
       end
 
-      # Stream All Likes
-      def likes_firehose(partition:, backfill_minutes: nil, start_time: nil, end_time: nil, like_with_tweet_author_fields: nil, expansions: nil, media_fields: nil, user_fields: nil, tweet_fields: nil, stream_config: nil, &block)
-        path = +"/2/likes/firehose/stream"
-
-        query = {}
-        unless backfill_minutes.nil?
-          query["backfill_minutes"] = backfill_minutes.to_s
-        end
-        unless partition.nil?
-          query["partition"] = partition.to_s
-        end
-        unless start_time.nil?
-          query["start_time"] = start_time.to_s
-        end
-        unless end_time.nil?
-          query["end_time"] = end_time.to_s
-        end
-        unless like_with_tweet_author_fields.nil?
-          query["like_with_tweet_author.fields"] = like_with_tweet_author_fields.is_a?(Array) ? like_with_tweet_author_fields.map(&:to_s).join(",") : like_with_tweet_author_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless media_fields.nil?
-          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless tweet_fields.nil?
-          query["tweet.fields"] = tweet_fields.is_a?(Array) ? tweet_fields.map(&:to_s).join(",") : tweet_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_stream(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          stream_config: stream_config,
-          &block
-        )
-      end
-
-      # Stream All Posts
-      def posts_firehose(partition:, backfill_minutes: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
-        path = +"/2/tweets/firehose/stream"
-
-        query = {}
-        unless backfill_minutes.nil?
-          query["backfill_minutes"] = backfill_minutes.to_s
-        end
-        unless tweet_fields.nil?
-          query["tweet.fields"] = tweet_fields.is_a?(Array) ? tweet_fields.map(&:to_s).join(",") : tweet_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless media_fields.nil?
-          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
-        end
-        unless poll_fields.nil?
-          query["poll.fields"] = poll_fields.is_a?(Array) ? poll_fields.map(&:to_s).join(",") : poll_fields.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless place_fields.nil?
-          query["place.fields"] = place_fields.is_a?(Array) ? place_fields.map(&:to_s).join(",") : place_fields.to_s
-        end
-        unless partition.nil?
-          query["partition"] = partition.to_s
-        end
-        unless start_time.nil?
-          query["start_time"] = start_time.to_s
-        end
-        unless end_time.nil?
-          query["end_time"] = end_time.to_s
-        end
-
-        headers = {}
-        @client.execute_stream(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          stream_config: stream_config,
-          &block
-        )
-      end
-
-      # Stream 10% Sampled Posts
-      def posts_sample10(partition:, backfill_minutes: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
-        path = +"/2/tweets/sample10/stream"
-
-        query = {}
-        unless backfill_minutes.nil?
-          query["backfill_minutes"] = backfill_minutes.to_s
-        end
-        unless tweet_fields.nil?
-          query["tweet.fields"] = tweet_fields.is_a?(Array) ? tweet_fields.map(&:to_s).join(",") : tweet_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless media_fields.nil?
-          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
-        end
-        unless poll_fields.nil?
-          query["poll.fields"] = poll_fields.is_a?(Array) ? poll_fields.map(&:to_s).join(",") : poll_fields.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless place_fields.nil?
-          query["place.fields"] = place_fields.is_a?(Array) ? place_fields.map(&:to_s).join(",") : place_fields.to_s
-        end
-        unless partition.nil?
-          query["partition"] = partition.to_s
-        end
-        unless start_time.nil?
-          query["start_time"] = start_time.to_s
-        end
-        unless end_time.nil?
-          query["end_time"] = end_time.to_s
-        end
-
-        headers = {}
-        @client.execute_stream(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          stream_config: stream_config,
-          &block
-        )
-      end
-
-      # Stream Korean Posts
-      def posts_firehose_ko(partition:, backfill_minutes: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
-        path = +"/2/tweets/firehose/stream/lang/ko"
-
-        query = {}
-        unless backfill_minutes.nil?
-          query["backfill_minutes"] = backfill_minutes.to_s
-        end
-        unless tweet_fields.nil?
-          query["tweet.fields"] = tweet_fields.is_a?(Array) ? tweet_fields.map(&:to_s).join(",") : tweet_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless media_fields.nil?
-          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
-        end
-        unless poll_fields.nil?
-          query["poll.fields"] = poll_fields.is_a?(Array) ? poll_fields.map(&:to_s).join(",") : poll_fields.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless place_fields.nil?
-          query["place.fields"] = place_fields.is_a?(Array) ? place_fields.map(&:to_s).join(",") : place_fields.to_s
-        end
-        unless partition.nil?
-          query["partition"] = partition.to_s
-        end
-        unless start_time.nil?
-          query["start_time"] = start_time.to_s
-        end
-        unless end_time.nil?
-          query["end_time"] = end_time.to_s
-        end
-
-        headers = {}
-        @client.execute_stream(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          stream_config: stream_config,
-          &block
-        )
-      end
-
-      # Stream Users Compliance Data
-      def users_compliance(partition:, backfill_minutes: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
-        path = +"/2/users/compliance/stream"
-
-        query = {}
-        unless backfill_minutes.nil?
-          query["backfill_minutes"] = backfill_minutes.to_s
-        end
-        unless partition.nil?
-          query["partition"] = partition.to_s
-        end
-        unless start_time.nil?
-          query["start_time"] = start_time.to_s
-        end
-        unless end_time.nil?
-          query["end_time"] = end_time.to_s
-        end
-
-        headers = {}
-        @client.execute_stream(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          stream_config: stream_config,
-          &block
-        )
-      end
-
       # Activity Stream
       def activity(backfill_minutes: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
         path = +"/2/activity/stream"
@@ -239,6 +20,132 @@ module Xdk
         query = {}
         unless backfill_minutes.nil?
           query["backfill_minutes"] = backfill_minutes.to_s
+        end
+        unless start_time.nil?
+          query["start_time"] = start_time.to_s
+        end
+        unless end_time.nil?
+          query["end_time"] = end_time.to_s
+        end
+
+        headers = {}
+        @client.execute_stream(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          stream_config: stream_config,
+          &block
+        )
+      end
+
+      # Stream Posts Compliance Data
+      def posts_compliance(partition:, backfill_minutes: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
+        path = +"/2/tweets/compliance/stream"
+
+        query = {}
+        unless backfill_minutes.nil?
+          query["backfill_minutes"] = backfill_minutes.to_s
+        end
+        unless partition.nil?
+          query["partition"] = partition.to_s
+        end
+        unless start_time.nil?
+          query["start_time"] = start_time.to_s
+        end
+        unless end_time.nil?
+          query["end_time"] = end_time.to_s
+        end
+
+        headers = {}
+        @client.execute_stream(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          stream_config: stream_config,
+          &block
+        )
+      end
+
+      # Stream Japanese Posts
+      def posts_firehose_ja(partition:, backfill_minutes: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
+        path = +"/2/tweets/firehose/stream/lang/ja"
+
+        query = {}
+        unless backfill_minutes.nil?
+          query["backfill_minutes"] = backfill_minutes.to_s
+        end
+        unless tweet_fields.nil?
+          query["tweet.fields"] = tweet_fields.is_a?(Array) ? tweet_fields.map(&:to_s).join(",") : tweet_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless media_fields.nil?
+          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
+        end
+        unless poll_fields.nil?
+          query["poll.fields"] = poll_fields.is_a?(Array) ? poll_fields.map(&:to_s).join(",") : poll_fields.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless place_fields.nil?
+          query["place.fields"] = place_fields.is_a?(Array) ? place_fields.map(&:to_s).join(",") : place_fields.to_s
+        end
+        unless partition.nil?
+          query["partition"] = partition.to_s
+        end
+        unless start_time.nil?
+          query["start_time"] = start_time.to_s
+        end
+        unless end_time.nil?
+          query["end_time"] = end_time.to_s
+        end
+
+        headers = {}
+        @client.execute_stream(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          stream_config: stream_config,
+          &block
+        )
+      end
+
+      # Stream Portuguese Posts
+      def posts_firehose_pt(partition:, backfill_minutes: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
+        path = +"/2/tweets/firehose/stream/lang/pt"
+
+        query = {}
+        unless backfill_minutes.nil?
+          query["backfill_minutes"] = backfill_minutes.to_s
+        end
+        unless tweet_fields.nil?
+          query["tweet.fields"] = tweet_fields.is_a?(Array) ? tweet_fields.map(&:to_s).join(",") : tweet_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless media_fields.nil?
+          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
+        end
+        unless poll_fields.nil?
+          query["poll.fields"] = poll_fields.is_a?(Array) ? poll_fields.map(&:to_s).join(",") : poll_fields.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless place_fields.nil?
+          query["place.fields"] = place_fields.is_a?(Array) ? place_fields.map(&:to_s).join(",") : place_fields.to_s
+        end
+        unless partition.nil?
+          query["partition"] = partition.to_s
         end
         unless start_time.nil?
           query["start_time"] = start_time.to_s
@@ -298,9 +205,84 @@ module Xdk
         )
       end
 
-      # Stream English Posts
-      def posts_firehose_en(partition:, backfill_minutes: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
-        path = +"/2/tweets/firehose/stream/lang/en"
+      # Stream Users Compliance Data
+      def users_compliance(partition:, backfill_minutes: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
+        path = +"/2/users/compliance/stream"
+
+        query = {}
+        unless backfill_minutes.nil?
+          query["backfill_minutes"] = backfill_minutes.to_s
+        end
+        unless partition.nil?
+          query["partition"] = partition.to_s
+        end
+        unless start_time.nil?
+          query["start_time"] = start_time.to_s
+        end
+        unless end_time.nil?
+          query["end_time"] = end_time.to_s
+        end
+
+        headers = {}
+        @client.execute_stream(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          stream_config: stream_config,
+          &block
+        )
+      end
+
+      # Stream Filtered Posts
+      def posts(backfill_minutes: nil, start_time: nil, end_time: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, stream_config: nil, &block)
+        path = +"/2/tweets/search/stream"
+
+        query = {}
+        unless backfill_minutes.nil?
+          query["backfill_minutes"] = backfill_minutes.to_s
+        end
+        unless start_time.nil?
+          query["start_time"] = start_time.to_s
+        end
+        unless end_time.nil?
+          query["end_time"] = end_time.to_s
+        end
+        unless tweet_fields.nil?
+          query["tweet.fields"] = tweet_fields.is_a?(Array) ? tweet_fields.map(&:to_s).join(",") : tweet_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless media_fields.nil?
+          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
+        end
+        unless poll_fields.nil?
+          query["poll.fields"] = poll_fields.is_a?(Array) ? poll_fields.map(&:to_s).join(",") : poll_fields.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless place_fields.nil?
+          query["place.fields"] = place_fields.is_a?(Array) ? place_fields.map(&:to_s).join(",") : place_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_stream(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          stream_config: stream_config,
+          &block
+        )
+      end
+
+      # Stream Korean Posts
+      def posts_firehose_ko(partition:, backfill_minutes: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
+        path = +"/2/tweets/firehose/stream/lang/ko"
 
         query = {}
         unless backfill_minutes.nil?
@@ -326,63 +308,6 @@ module Xdk
         end
         unless partition.nil?
           query["partition"] = partition.to_s
-        end
-        unless start_time.nil?
-          query["start_time"] = start_time.to_s
-        end
-        unless end_time.nil?
-          query["end_time"] = end_time.to_s
-        end
-
-        headers = {}
-        @client.execute_stream(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          stream_config: stream_config,
-          &block
-        )
-      end
-
-      # Stream Posts Compliance Data
-      def posts_compliance(partition:, backfill_minutes: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
-        path = +"/2/tweets/compliance/stream"
-
-        query = {}
-        unless backfill_minutes.nil?
-          query["backfill_minutes"] = backfill_minutes.to_s
-        end
-        unless partition.nil?
-          query["partition"] = partition.to_s
-        end
-        unless start_time.nil?
-          query["start_time"] = start_time.to_s
-        end
-        unless end_time.nil?
-          query["end_time"] = end_time.to_s
-        end
-
-        headers = {}
-        @client.execute_stream(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          stream_config: stream_config,
-          &block
-        )
-      end
-
-      # Stream Post Labels
-      def labels_compliance(backfill_minutes: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
-        path = +"/2/tweets/label/stream"
-
-        query = {}
-        unless backfill_minutes.nil?
-          query["backfill_minutes"] = backfill_minutes.to_s
         end
         unless start_time.nil?
           query["start_time"] = start_time.to_s
@@ -498,9 +423,36 @@ module Xdk
         )
       end
 
-      # Stream Japanese Posts
-      def posts_firehose_ja(partition:, backfill_minutes: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
-        path = +"/2/tweets/firehose/stream/lang/ja"
+      # Stream Post Labels
+      def labels_compliance(backfill_minutes: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
+        path = +"/2/tweets/label/stream"
+
+        query = {}
+        unless backfill_minutes.nil?
+          query["backfill_minutes"] = backfill_minutes.to_s
+        end
+        unless start_time.nil?
+          query["start_time"] = start_time.to_s
+        end
+        unless end_time.nil?
+          query["end_time"] = end_time.to_s
+        end
+
+        headers = {}
+        @client.execute_stream(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          stream_config: stream_config,
+          &block
+        )
+      end
+
+      # Stream All Posts
+      def posts_firehose(partition:, backfill_minutes: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
+        path = +"/2/tweets/firehose/stream"
 
         query = {}
         unless backfill_minutes.nil?
@@ -546,19 +498,13 @@ module Xdk
         )
       end
 
-      # Stream Filtered Posts
-      def posts(backfill_minutes: nil, start_time: nil, end_time: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, stream_config: nil, &block)
-        path = +"/2/tweets/search/stream"
+      # Stream 10% Sampled Posts
+      def posts_sample10(partition:, backfill_minutes: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
+        path = +"/2/tweets/sample10/stream"
 
         query = {}
         unless backfill_minutes.nil?
           query["backfill_minutes"] = backfill_minutes.to_s
-        end
-        unless start_time.nil?
-          query["start_time"] = start_time.to_s
-        end
-        unless end_time.nil?
-          query["end_time"] = end_time.to_s
         end
         unless tweet_fields.nil?
           query["tweet.fields"] = tweet_fields.is_a?(Array) ? tweet_fields.map(&:to_s).join(",") : tweet_fields.to_s
@@ -577,6 +523,15 @@ module Xdk
         end
         unless place_fields.nil?
           query["place.fields"] = place_fields.is_a?(Array) ? place_fields.map(&:to_s).join(",") : place_fields.to_s
+        end
+        unless partition.nil?
+          query["partition"] = partition.to_s
+        end
+        unless start_time.nil?
+          query["start_time"] = start_time.to_s
+        end
+        unless end_time.nil?
+          query["end_time"] = end_time.to_s
         end
 
         headers = {}
@@ -638,9 +593,54 @@ module Xdk
         )
       end
 
-      # Stream Portuguese Posts
-      def posts_firehose_pt(partition:, backfill_minutes: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
-        path = +"/2/tweets/firehose/stream/lang/pt"
+      # Stream All Likes
+      def likes_firehose(partition:, backfill_minutes: nil, start_time: nil, end_time: nil, like_with_tweet_author_fields: nil, expansions: nil, media_fields: nil, user_fields: nil, tweet_fields: nil, stream_config: nil, &block)
+        path = +"/2/likes/firehose/stream"
+
+        query = {}
+        unless backfill_minutes.nil?
+          query["backfill_minutes"] = backfill_minutes.to_s
+        end
+        unless partition.nil?
+          query["partition"] = partition.to_s
+        end
+        unless start_time.nil?
+          query["start_time"] = start_time.to_s
+        end
+        unless end_time.nil?
+          query["end_time"] = end_time.to_s
+        end
+        unless like_with_tweet_author_fields.nil?
+          query["like_with_tweet_author.fields"] = like_with_tweet_author_fields.is_a?(Array) ? like_with_tweet_author_fields.map(&:to_s).join(",") : like_with_tweet_author_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless media_fields.nil?
+          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless tweet_fields.nil?
+          query["tweet.fields"] = tweet_fields.is_a?(Array) ? tweet_fields.map(&:to_s).join(",") : tweet_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_stream(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          stream_config: stream_config,
+          &block
+        )
+      end
+
+      # Stream English Posts
+      def posts_firehose_en(partition:, backfill_minutes: nil, tweet_fields: nil, expansions: nil, media_fields: nil, poll_fields: nil, user_fields: nil, place_fields: nil, start_time: nil, end_time: nil, stream_config: nil, &block)
+        path = +"/2/tweets/firehose/stream/lang/en"
 
         query = {}
         unless backfill_minutes.nil?

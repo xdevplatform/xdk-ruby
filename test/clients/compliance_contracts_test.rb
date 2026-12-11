@@ -8,14 +8,14 @@ require_relative "../test_helper"
 class ComplianceContractsTest < Minitest::Test
   
   
-  def test_contract_download_job_results
+  def test_contract_get_jobs_by_id
     
-    expected_body = "\x00\x01XDK\xff".b
+    mock_json = "{\"data\":{\"created_at\":\"test_value\",\"download_expires_at\":\"test_value\",\"download_url\":\"test_value\",\"id\":\"1234567890\",\"name\":\"test_value\",\"resumable\":true,\"status\":\"test_value\",\"type\":\"test_value\",\"upload_expires_at\":\"test_value\",\"upload_url\":\"test_value\"}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
-        headers: { "content-type" => "application/octet-stream" },
-        body: expected_body
+        headers: { "content-type" => "application/json" },
+        body: mock_json
       )
     end
     
@@ -28,19 +28,49 @@ class ComplianceContractsTest < Minitest::Test
     
     
     
-    kwargs[:token] = "test_token"
-    
-    
-    
 
-    result = client.compliance.download_job_results(**kwargs)
+    result = client.compliance.get_jobs_by_id(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
-    assert_equal expected_body, result
+    refute_nil result
     
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/compliance/jobs/"
+  end
+  
+  
+  
+  def test_contract_delete_jobs_by_id
+    
+    mock_json = "{\"data\":{\"created_at\":\"test_value\",\"download_expires_at\":\"test_value\",\"download_url\":\"test_value\",\"id\":\"1234567890\",\"name\":\"test_value\",\"resumable\":true,\"status\":\"test_value\",\"type\":\"test_value\",\"upload_expires_at\":\"test_value\",\"upload_url\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+
+    result = client.compliance.delete_jobs_by_id(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "DELETE", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/compliance/jobs/"
   end
   
@@ -156,14 +186,14 @@ class ComplianceContractsTest < Minitest::Test
   
   
   
-  def test_contract_get_jobs_by_id
+  def test_contract_download_job_results
     
-    mock_json = "{\"data\":{\"created_at\":\"test_value\",\"download_expires_at\":\"test_value\",\"download_url\":\"test_value\",\"id\":\"1234567890\",\"name\":\"test_value\",\"resumable\":true,\"status\":\"test_value\",\"type\":\"test_value\",\"upload_expires_at\":\"test_value\",\"upload_url\":\"test_value\"}}"
+    expected_body = "\x00\x01XDK\xff".b
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
+        headers: { "content-type" => "application/octet-stream" },
+        body: expected_body
       )
     end
     
@@ -176,49 +206,19 @@ class ComplianceContractsTest < Minitest::Test
     
     
     
+    kwargs[:token] = "test_token"
+    
+    
+    
 
-    result = client.compliance.get_jobs_by_id(**kwargs)
+    result = client.compliance.download_job_results(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
-    refute_nil result
+    assert_equal expected_body, result
     
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/compliance/jobs/"
-  end
-  
-  
-  
-  def test_contract_delete_jobs_by_id
-    
-    mock_json = "{\"data\":{\"created_at\":\"test_value\",\"download_expires_at\":\"test_value\",\"download_url\":\"test_value\",\"id\":\"1234567890\",\"name\":\"test_value\",\"resumable\":true,\"status\":\"test_value\",\"type\":\"test_value\",\"upload_expires_at\":\"test_value\",\"upload_url\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-
-    result = client.compliance.delete_jobs_by_id(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/compliance/jobs/"
   end
   

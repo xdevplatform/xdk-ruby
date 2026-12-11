@@ -16,47 +16,55 @@ class BroadcastsStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").broadcasts
     
-    assert_respond_to sub, :delete_broadcast_chat_message
+    assert_respond_to sub, :list
     
-    assert_respond_to sub, :mute_broadcast_chat_user
+    assert_respond_to sub, :create_broadcast
     
     assert_respond_to sub, :list_user
     
     assert_respond_to sub, :create_user_broadcast
     
-    assert_respond_to sub, :update_broadcast_state
-    
-    assert_respond_to sub, :get_chat_moderators
-    
-    assert_respond_to sub, :add_chat_moderator
-    
     assert_respond_to sub, :get_region
     
-    assert_respond_to sub, :get_source_stream_key
-    
-    assert_respond_to sub, :get_source
-    
-    assert_respond_to sub, :update_source
-    
-    assert_respond_to sub, :delete_source
+    assert_respond_to sub, :unmute_chat_user
     
     assert_respond_to sub, :list_live_categories
-    
-    assert_respond_to sub, :get_chat_muted_users
-    
-    assert_respond_to sub, :mute_chat_user
-    
-    assert_respond_to sub, :list
-    
-    assert_respond_to sub, :create_broadcast
     
     assert_respond_to sub, :get_user_broadcast
     
     assert_respond_to sub, :delete_user_broadcast
     
+    assert_respond_to sub, :mute_broadcast_chat_user
+    
     assert_respond_to sub, :list_scheduled
     
     assert_respond_to sub, :create_scheduled_broadcast
+    
+    assert_respond_to sub, :unmute_broadcast_chat_user
+    
+    assert_respond_to sub, :get_broadcast_chat
+    
+    assert_respond_to sub, :send_broadcast_chat
+    
+    assert_respond_to sub, :update_user_broadcast_state
+    
+    assert_respond_to sub, :delete_broadcast_chat_message
+    
+    assert_respond_to sub, :list_sources
+    
+    assert_respond_to sub, :create_source
+    
+    assert_respond_to sub, :list_user_sources
+    
+    assert_respond_to sub, :create_user_source
+    
+    assert_respond_to sub, :get_scheduled_broadcast
+    
+    assert_respond_to sub, :update_scheduled_broadcast
+    
+    assert_respond_to sub, :delete_scheduled_broadcast
+    
+    assert_respond_to sub, :go_live_scheduled_broadcast
     
     assert_respond_to sub, :get_user_source
     
@@ -64,15 +72,21 @@ class BroadcastsStructureTest < Minitest::Test
     
     assert_respond_to sub, :delete_user_source
     
-    assert_respond_to sub, :update_user_broadcast_state
+    assert_respond_to sub, :get_chat_muted_users
     
-    assert_respond_to sub, :list_sources
+    assert_respond_to sub, :mute_chat_user
     
-    assert_respond_to sub, :create_source
+    assert_respond_to sub, :get_chat_moderators
     
-    assert_respond_to sub, :remove_chat_moderator
+    assert_respond_to sub, :add_chat_moderator
     
-    assert_respond_to sub, :unmute_chat_user
+    assert_respond_to sub, :get_source
+    
+    assert_respond_to sub, :update_source
+    
+    assert_respond_to sub, :delete_source
+    
+    assert_respond_to sub, :get_source_stream_key
     
     assert_respond_to sub, :get_broadcast
     
@@ -80,23 +94,9 @@ class BroadcastsStructureTest < Minitest::Test
     
     assert_respond_to sub, :delete_broadcast
     
-    assert_respond_to sub, :go_live_scheduled_broadcast
+    assert_respond_to sub, :update_broadcast_state
     
-    assert_respond_to sub, :get_broadcast_chat
-    
-    assert_respond_to sub, :send_broadcast_chat
-    
-    assert_respond_to sub, :list_user_sources
-    
-    assert_respond_to sub, :create_user_source
-    
-    assert_respond_to sub, :unmute_broadcast_chat_user
-    
-    assert_respond_to sub, :get_scheduled_broadcast
-    
-    assert_respond_to sub, :update_scheduled_broadcast
-    
-    assert_respond_to sub, :delete_scheduled_broadcast
+    assert_respond_to sub, :remove_chat_moderator
     
   end
   

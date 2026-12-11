@@ -8,6 +8,78 @@ require_relative "../test_helper"
 class ActivityContractsTest < Minitest::Test
   
   
+  def test_contract_update_subscription
+    
+    mock_json = "{\"data\":{\"subscription\":{\"created_at\":\"test_value\",\"event_type\":\"test_value\",\"expires_at\":\"test_value\",\"filter\":{},\"subscription_id\":\"test_value\",\"tag\":\"test_value\",\"updated_at\":\"test_value\",\"webhook_id\":\"test_value\"},\"total_subscriptions\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:subscription_id] = "test_subscription_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"tag\":\"test_value\",\"webhook_id\":\"test_value\"}")
+    
+    
+
+    result = client.activity.update_subscription(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "PUT", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/activity/subscriptions/"
+  end
+  
+  
+  
+  def test_contract_delete_subscription
+    
+    mock_json = "{\"data\":{\"deleted\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:subscription_id] = "test_subscription_id"
+    
+    
+    
+
+    result = client.activity.delete_subscription(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/activity/subscriptions/"
+  end
+  
+  
+  
   def test_contract_get_subscriptions
     
     mock_json = "{\"data\":[{\"created_at\":\"test_value\",\"event_type\":\"test_value\",\"expires_at\":\"test_value\",\"filter\":{},\"subscription_id\":\"test_value\",\"tag\":\"test_value\",\"updated_at\":\"test_value\",\"webhook_id\":\"test_value\"}]}"
@@ -102,78 +174,6 @@ class ActivityContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "DELETE", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/activity/subscriptions"
-  end
-  
-  
-  
-  def test_contract_update_subscription
-    
-    mock_json = "{\"data\":{\"subscription\":{\"created_at\":\"test_value\",\"event_type\":\"test_value\",\"expires_at\":\"test_value\",\"filter\":{},\"subscription_id\":\"test_value\",\"tag\":\"test_value\",\"updated_at\":\"test_value\",\"webhook_id\":\"test_value\"},\"total_subscriptions\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:subscription_id] = "test_subscription_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"tag\":\"test_value\",\"webhook_id\":\"test_value\"}")
-    
-    
-
-    result = client.activity.update_subscription(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "PUT", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/activity/subscriptions/"
-  end
-  
-  
-  
-  def test_contract_delete_subscription
-    
-    mock_json = "{\"data\":{\"deleted\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:subscription_id] = "test_subscription_id"
-    
-    
-    
-
-    result = client.activity.delete_subscription(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/activity/subscriptions/"
   end
   
   

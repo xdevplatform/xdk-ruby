@@ -16,29 +16,23 @@ class PostsStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").posts
     
-    assert_respond_to sub, :get_counts_all
-    
-    assert_respond_to sub, :get_reposted_by
-    
-    assert_respond_to sub, :get_liking_users
-    
-    assert_respond_to sub, :delete_post_draft
-    
-    assert_respond_to sub, :get_reposts
-    
-    assert_respond_to sub, :get_analytics
-    
     assert_respond_to sub, :get_by_ids
     
     assert_respond_to sub, :create
     
-    assert_respond_to sub, :get_quoted
+    assert_respond_to sub, :search_recent
     
-    assert_respond_to sub, :hide_reply
+    assert_respond_to sub, :get_counts_all
+    
+    assert_respond_to sub, :delete_post_draft
     
     assert_respond_to sub, :get_by_id
     
     assert_respond_to sub, :delete
+    
+    assert_respond_to sub, :get_reposted_by
+    
+    assert_respond_to sub, :get_analytics
     
     assert_respond_to sub, :get_post_drafts
     
@@ -46,9 +40,15 @@ class PostsStructureTest < Minitest::Test
     
     assert_respond_to sub, :get_counts_recent
     
+    assert_respond_to sub, :get_reposts
+    
+    assert_respond_to sub, :get_liking_users
+    
     assert_respond_to sub, :search_all
     
-    assert_respond_to sub, :search_recent
+    assert_respond_to sub, :get_quoted
+    
+    assert_respond_to sub, :hide_reply
     
   end
   

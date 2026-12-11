@@ -8,40 +8,6 @@ require_relative "../test_helper"
 class CommunitiesContractsTest < Minitest::Test
   
   
-  def test_contract_search
-    
-    mock_json = "{\"data\":[{\"access\":\"test_value\",\"created_at\":\"test_value\",\"description\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"member_count\":1,\"name\":\"test_value\"}],\"meta\":{}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:query] = "test_query"
-    
-    
-    
-
-    result = client.communities.search(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/communities/search"
-  end
-  
-  
-  
   def test_contract_get_by_id
     
     mock_json = "{\"data\":{\"access\":\"test_value\",\"created_at\":\"test_value\",\"description\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"member_count\":1,\"name\":\"test_value\"}}"
@@ -72,6 +38,40 @@ class CommunitiesContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/communities/"
+  end
+  
+  
+  
+  def test_contract_search
+    
+    mock_json = "{\"data\":[{\"access\":\"test_value\",\"created_at\":\"test_value\",\"description\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"member_count\":1,\"name\":\"test_value\"}],\"meta\":{}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:query] = "test_query"
+    
+    
+    
+
+    result = client.communities.search(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/communities/search"
   end
   
   

@@ -18,23 +18,23 @@ class CallsStructureTest < Minitest::Test
     
     assert_respond_to sub, :leave_call
     
-    assert_respond_to sub, :respond_to_scheduled_call
-    
-    assert_respond_to sub, :create_call
-    
     assert_respond_to sub, :get_scheduled_call
     
     assert_respond_to sub, :update_scheduled_call
     
     assert_respond_to sub, :cancel_scheduled_call
     
-    assert_respond_to sub, :join_call
+    assert_respond_to sub, :respond_to_scheduled_call
+    
+    assert_respond_to sub, :get_call
     
     assert_respond_to sub, :list_scheduled
     
     assert_respond_to sub, :schedule_call
     
-    assert_respond_to sub, :get_call
+    assert_respond_to sub, :create_call
+    
+    assert_respond_to sub, :join_call
     
   end
   

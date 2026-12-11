@@ -13,6 +13,24 @@ module Xdk
         @client = client
       end
 
+      # Get Subscriptions
+      def get_subscriptions(webhook_id:)
+        path = +"/2/account_activity/webhooks/{webhook_id}/subscriptions/all/list"
+        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
       # Delete Subscription
       def delete_subscription(webhook_id:, user_id:)
         path = +"/2/account_activity/webhooks/{webhook_id}/subscriptions/{user_id}/all"
@@ -24,24 +42,6 @@ module Xdk
         headers = {}
         @client.execute_request(
           method: "DELETE",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get Subscriptions
-      def get_subscriptions(webhook_id:)
-        path = +"/2/account_activity/webhooks/{webhook_id}/subscriptions/all/list"
-        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
           path: path,
           schemes: ["BearerToken"],
           query: query,

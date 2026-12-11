@@ -8,36 +8,6 @@ require_relative "../test_helper"
 class UsageContractsTest < Minitest::Test
   
   
-  def test_contract_get
-    
-    mock_json = "{\"data\":{\"cap_reset_day\":1,\"daily_client_app_usage\":[{\"usage_result_count\":1}],\"daily_project_usage\":{\"project_id\":\"test_value\",\"usage\":[{\"date\":\"test_value\"}]},\"project_cap\":\"test_value\",\"project_id\":\"test_value\",\"project_usage\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-
-    result = client.usage.get(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/usage/tweets"
-  end
-  
-  
-  
   def test_contract_get_credits
     
     mock_json = "{\"data\":{\"free_balance\":1.5,\"free_grants\":[{\"amount\":1.5}],\"prepaid_balance\":1.5,\"total_balance\":1.5}}"
@@ -64,6 +34,36 @@ class UsageContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/usage/credits"
+  end
+  
+  
+  
+  def test_contract_get
+    
+    mock_json = "{\"data\":{\"cap_reset_day\":1,\"daily_client_app_usage\":[{\"usage_result_count\":1}],\"daily_project_usage\":{\"project_id\":\"test_value\",\"usage\":[{\"date\":\"test_value\"}]},\"project_cap\":\"test_value\",\"project_id\":\"test_value\",\"project_usage\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+
+    result = client.usage.get(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/usage/tweets"
   end
   
   

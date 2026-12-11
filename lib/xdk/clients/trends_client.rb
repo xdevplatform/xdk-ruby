@@ -13,6 +13,26 @@ module Xdk
         @client = client
       end
 
+      # Get Personalized Trends
+      def get_personalized(personalized_trend_fields: nil)
+        path = +"/2/users/personalized_trends"
+
+        query = {}
+        unless personalized_trend_fields.nil?
+          query["personalized_trend.fields"] = personalized_trend_fields.is_a?(Array) ? personalized_trend_fields.map(&:to_s).join(",") : personalized_trend_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
       # Get Trend Locations
       def get_locations(trend_location_fields: nil)
         path = +"/2/trends/locations"
@@ -51,26 +71,6 @@ module Xdk
           method: "GET",
           path: path,
           schemes: ["BearerToken", "OAuth2UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get Personalized Trends
-      def get_personalized(personalized_trend_fields: nil)
-        path = +"/2/users/personalized_trends"
-
-        query = {}
-        unless personalized_trend_fields.nil?
-          query["personalized_trend.fields"] = personalized_trend_fields.is_a?(Array) ? personalized_trend_fields.map(&:to_s).join(",") : personalized_trend_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
           binary_response: false

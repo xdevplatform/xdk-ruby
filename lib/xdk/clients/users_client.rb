@@ -13,9 +13,41 @@ module Xdk
         @client = client
       end
 
-      # Get Timeline
-      def get_timeline(id:, max_results: nil, pagination_token: nil, start_time: nil, end_time: nil, since_id: nil, until_id: nil, exclude: nil, post_fields: nil, expansions: nil, user_fields: nil, media_fields: nil, poll_fields: nil, place_fields: nil, &block)
-        path = +"/2/users/{id}/timelines/reverse_chronological"
+      # Get Owned Lists
+      def get_owned_lists(id:, max_results: nil, pagination_token: nil, list_fields: nil, expansions: nil, user_fields: nil, &block)
+        path = +"/2/users/{id}/owned_lists"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless list_fields.nil?
+          query["list.fields"] = list_fields.is_a?(Array) ? list_fields.map(&:to_s).join(",") : list_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
+      end
+
+      # Get Posts
+      def get_posts(id:, max_results: nil, pagination_token: nil, start_time: nil, end_time: nil, since_id: nil, until_id: nil, exclude: nil, post_fields: nil, expansions: nil, user_fields: nil, media_fields: nil, poll_fields: nil, place_fields: nil, &block)
+        path = +"/2/users/{id}/tweets"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -60,7 +92,7 @@ module Xdk
         enum = @client.execute_paginated(
           method: "GET",
           path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
           pagination_param: "pagination_token",
           initial_token: pagination_token,
           base_query: query,
@@ -116,148 +148,29 @@ module Xdk
         )
       end
 
-      # Unrepost Post
-      def unrepost_post(id:, source_tweet_id:)
-        path = +"/2/users/{id}/retweets/{source_tweet_id}"
+      # Repost Post
+      def repost_post(id:, body:)
+        path = +"/2/users/{id}/retweets"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-        path.gsub!("{source_tweet_id}", URI.encode_www_form_component(source_tweet_id.to_s))
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "DELETE",
+          method: "POST",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
+          body: body,
+          binary_request: false,
           binary_response: false
         )
       end
 
-      # Unpin List
-      def unpin_list(id:, list_id:)
-        path = +"/2/users/{id}/pinned_lists/{list_id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-        path.gsub!("{list_id}", URI.encode_www_form_component(list_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get My User
-      def get_me(user_fields: nil, expansions: nil, post_fields: nil)
-        path = +"/2/users/me"
-
-        query = {}
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get Bookmarks by Folder ID
-      def get_bookmarks_by_folder_id(id:, folder_id:, max_results: nil, pagination_token: nil, &block)
-        path = +"/2/users/{id}/bookmarks/folders/{folder_id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-        path.gsub!("{folder_id}", URI.encode_www_form_component(folder_id.to_s))
-
-        query = {}
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
-      end
-
-      # Unfollow User
-      def unfollow_user(source_user_id:, target_user_id:)
-        path = +"/2/users/{source_user_id}/following/{target_user_id}"
-        path.gsub!("{source_user_id}", URI.encode_www_form_component(source_user_id.to_s))
-        path.gsub!("{target_user_id}", URI.encode_www_form_component(target_user_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get Affiliates
-      def get_affiliates(id:, max_results: nil, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
-        path = +"/2/users/{id}/affiliates"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
-      end
-
-      # Get Bookmarks
-      def get_bookmarks(id:, max_results: nil, pagination_token: nil, post_fields: nil, expansions: nil, user_fields: nil, media_fields: nil, poll_fields: nil, place_fields: nil, &block)
-        path = +"/2/users/{id}/bookmarks"
+      # Get Liked Posts
+      def get_liked_posts(id:, max_results: nil, pagination_token: nil, post_fields: nil, expansions: nil, user_fields: nil, media_fields: nil, poll_fields: nil, place_fields: nil, &block)
+        path = +"/2/users/{id}/liked_tweets"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -296,32 +209,14 @@ module Xdk
         block ? enum.each(&block) : enum
       end
 
-      # Create Bookmark
-      def create_bookmark(id:, body:)
-        path = +"/2/users/{id}/bookmarks"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+      # Get Public Keys for Multiple Users
+      def get_public_keys(ids:, public_key_fields: nil)
+        path = +"/2/users/public_keys"
 
         query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Get User Public Keys
-      def get_public_key(id:, public_key_fields: nil)
-        path = +"/2/users/{id}/public_keys"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
+        unless ids.nil?
+          query["ids"] = ids.is_a?(Array) ? ids.map(&:to_s).join(",") : ids.to_s
+        end
         unless public_key_fields.nil?
           query["public_key.fields"] = public_key_fields.is_a?(Array) ? public_key_fields.map(&:to_s).join(",") : public_key_fields.to_s
         end
@@ -337,21 +232,83 @@ module Xdk
         )
       end
 
-      # Unlike Post
-      def unlike_post(id:, tweet_id:)
-        path = +"/2/users/{id}/likes/{tweet_id}"
+      # Get Users by Usernames
+      def get_by_usernames(usernames:, user_fields: nil, expansions: nil, post_fields: nil)
+        path = +"/2/users/by"
+
+        query = {}
+        unless usernames.nil?
+          query["usernames"] = usernames.is_a?(Array) ? usernames.map(&:to_s).join(",") : usernames.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Get Blocked Users
+      def get_blocking(id:, max_results: nil, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
+        path = +"/2/users/{id}/blocking"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-        path.gsub!("{tweet_id}", URI.encode_www_form_component(tweet_id.to_s))
+
+        query = {}
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
+      end
+
+      # Block User
+      def id_block(id:, body:)
+        path = +"/2/users/{id}/blocking"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "DELETE",
+          method: "POST",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
+          body: body,
+          binary_request: false,
           binary_response: false
         )
       end
@@ -408,35 +365,6 @@ module Xdk
         )
       end
 
-      # Get Users by Usernames
-      def get_by_usernames(usernames:, user_fields: nil, expansions: nil, post_fields: nil)
-        path = +"/2/users/by"
-
-        query = {}
-        unless usernames.nil?
-          query["usernames"] = usernames.is_a?(Array) ? usernames.map(&:to_s).join(",") : usernames.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
       # Get the Authenticated User's Followers
       def get_me_followers(max_results: nil, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
         path = +"/2/users/me/followers"
@@ -468,10 +396,28 @@ module Xdk
         block ? enum.each(&block) : enum
       end
 
-      # Get User by Username
-      def get_by_username(username:, user_fields: nil, expansions: nil, post_fields: nil)
-        path = +"/2/users/by/username/{username}"
-        path.gsub!("{username}", URI.encode_www_form_component(username.to_s))
+      # Unpin List
+      def unpin_list(id:, list_id:)
+        path = +"/2/users/{id}/pinned_lists/{list_id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+        path.gsub!("{list_id}", URI.encode_www_form_component(list_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Get My User
+      def get_me(user_fields: nil, expansions: nil, post_fields: nil)
+        path = +"/2/users/me"
 
         query = {}
         unless user_fields.nil?
@@ -488,84 +434,11 @@ module Xdk
         @client.execute_request(
           method: "GET",
           path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
           binary_response: false
         )
-      end
-
-      # Get Liked Posts
-      def get_liked_posts(id:, max_results: nil, pagination_token: nil, post_fields: nil, expansions: nil, user_fields: nil, media_fields: nil, poll_fields: nil, place_fields: nil, &block)
-        path = +"/2/users/{id}/liked_tweets"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless media_fields.nil?
-          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
-        end
-        unless poll_fields.nil?
-          query["poll.fields"] = poll_fields.is_a?(Array) ? poll_fields.map(&:to_s).join(",") : poll_fields.to_s
-        end
-        unless place_fields.nil?
-          query["place.fields"] = place_fields.is_a?(Array) ? place_fields.map(&:to_s).join(",") : place_fields.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
-      end
-
-      # Get Owned Lists
-      def get_owned_lists(id:, max_results: nil, pagination_token: nil, list_fields: nil, expansions: nil, user_fields: nil, &block)
-        path = +"/2/users/{id}/owned_lists"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless list_fields.nil?
-          query["list.fields"] = list_fields.is_a?(Array) ? list_fields.map(&:to_s).join(",") : list_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
       end
 
       # Get the Users the Authenticated User Follows
@@ -642,47 +515,90 @@ module Xdk
         )
       end
 
-      # Get Posts
-      def get_posts(id:, max_results: nil, pagination_token: nil, start_time: nil, end_time: nil, since_id: nil, until_id: nil, exclude: nil, post_fields: nil, expansions: nil, user_fields: nil, media_fields: nil, poll_fields: nil, place_fields: nil, &block)
-        path = +"/2/users/{id}/tweets"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+      # Unfollow User
+      def unfollow_user(source_user_id:, target_user_id:)
+        path = +"/2/users/{source_user_id}/following/{target_user_id}"
+        path.gsub!("{source_user_id}", URI.encode_www_form_component(source_user_id.to_s))
+        path.gsub!("{target_user_id}", URI.encode_www_form_component(target_user_id.to_s))
 
         query = {}
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Unmute User
+      def unmute_user(source_user_id:, target_user_id:)
+        path = +"/2/users/{source_user_id}/muting/{target_user_id}"
+        path.gsub!("{source_user_id}", URI.encode_www_form_component(source_user_id.to_s))
+        path.gsub!("{target_user_id}", URI.encode_www_form_component(target_user_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Get User by Username
+      def get_by_username(username:, user_fields: nil, expansions: nil, post_fields: nil)
+        path = +"/2/users/by/username/{username}"
+        path.gsub!("{username}", URI.encode_www_form_component(username.to_s))
+
+        query = {}
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
         end
-        unless start_time.nil?
-          query["start_time"] = start_time.to_s
-        end
-        unless end_time.nil?
-          query["end_time"] = end_time.to_s
-        end
-        unless since_id.nil?
-          query["since_id"] = since_id.to_s
-        end
-        unless until_id.nil?
-          query["until_id"] = until_id.to_s
-        end
-        unless exclude.nil?
-          query["exclude"] = exclude.is_a?(Array) ? exclude.map(&:to_s).join(",") : exclude.to_s
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
         end
         unless post_fields.nil?
           query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
         end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Search Users
+      def search(query:, max_results: nil, next_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
+        path = +"/2/users/search"
+
+        query = {}
+        unless query.nil?
+          query["query"] = query.to_s
+        end
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
         end
         unless user_fields.nil?
           query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
         end
-        unless media_fields.nil?
-          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
         end
-        unless poll_fields.nil?
-          query["poll.fields"] = poll_fields.is_a?(Array) ? poll_fields.map(&:to_s).join(",") : poll_fields.to_s
-        end
-        unless place_fields.nil?
-          query["place.fields"] = place_fields.is_a?(Array) ? place_fields.map(&:to_s).join(",") : place_fields.to_s
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
         end
 
         headers = {}
@@ -690,29 +606,25 @@ module Xdk
           method: "GET",
           path: path,
           schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
+          pagination_param: "next_token",
+          initial_token: next_token,
           base_query: query,
           headers: headers
         )
         block ? enum.each(&block) : enum
       end
 
-      # Get Public Keys for Multiple Users
-      def get_public_keys(ids:, public_key_fields: nil)
-        path = +"/2/users/public_keys"
+      # Unrepost Post
+      def unrepost_post(id:, source_tweet_id:)
+        path = +"/2/users/{id}/retweets/{source_tweet_id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+        path.gsub!("{source_tweet_id}", URI.encode_www_form_component(source_tweet_id.to_s))
 
         query = {}
-        unless ids.nil?
-          query["ids"] = ids.is_a?(Array) ? ids.map(&:to_s).join(",") : ids.to_s
-        end
-        unless public_key_fields.nil?
-          query["public_key.fields"] = public_key_fields.is_a?(Array) ? public_key_fields.map(&:to_s).join(",") : public_key_fields.to_s
-        end
 
         headers = {}
         @client.execute_request(
-          method: "GET",
+          method: "DELETE",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
@@ -721,23 +633,23 @@ module Xdk
         )
       end
 
-      # Get Followed Lists
-      def get_followed_lists(id:, max_results: nil, pagination_token: nil, list_fields: nil, expansions: nil, user_fields: nil, &block)
-        path = +"/2/users/{id}/followed_lists"
+      # Get Affiliates
+      def get_affiliates(id:, max_results: nil, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
+        path = +"/2/users/{id}/affiliates"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
         unless max_results.nil?
           query["max_results"] = max_results.to_s
         end
-        unless list_fields.nil?
-          query["list.fields"] = list_fields.is_a?(Array) ? list_fields.map(&:to_s).join(",") : list_fields.to_s
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
         end
         unless expansions.nil?
           query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
         end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
         end
 
         headers = {}
@@ -751,26 +663,6 @@ module Xdk
           headers: headers
         )
         block ? enum.each(&block) : enum
-      end
-
-      # Follow List
-      def follow_list(id:, body:)
-        path = +"/2/users/{id}/followed_lists"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
       end
 
       # Unfollow List
@@ -792,69 +684,9 @@ module Xdk
         )
       end
 
-      # Get Reposts of Me
-      def get_reposts_of_me(max_results: nil, pagination_token: nil, post_fields: nil, expansions: nil, user_fields: nil, media_fields: nil, poll_fields: nil, place_fields: nil, &block)
-        path = +"/2/users/reposts_of_me"
-
-        query = {}
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless media_fields.nil?
-          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
-        end
-        unless poll_fields.nil?
-          query["poll.fields"] = poll_fields.is_a?(Array) ? poll_fields.map(&:to_s).join(",") : poll_fields.to_s
-        end
-        unless place_fields.nil?
-          query["place.fields"] = place_fields.is_a?(Array) ? place_fields.map(&:to_s).join(",") : place_fields.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
-      end
-
-      # Like Post
-      def like_post(id:, body:)
-        path = +"/2/users/{id}/likes"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Get Blocked Users
-      def get_blocking(id:, max_results: nil, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
-        path = +"/2/users/{id}/blocking"
+      # Get Muting
+      def get_muting(id:, max_results: nil, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
+        path = +"/2/users/{id}/muting"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -884,9 +716,9 @@ module Xdk
         block ? enum.each(&block) : enum
       end
 
-      # Block User
-      def id_block(id:, body:)
-        path = +"/2/users/{id}/blocking"
+      # Mute User
+      def mute_user(id:, body:)
+        path = +"/2/users/{id}/muting"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -904,94 +736,49 @@ module Xdk
         )
       end
 
-      # Get List Memberships
-      def get_list_memberships(id:, max_results: nil, pagination_token: nil, list_fields: nil, expansions: nil, user_fields: nil, &block)
-        path = +"/2/users/{id}/list_memberships"
+      # Get User Public Keys
+      def get_public_key(id:, public_key_fields: nil)
+        path = +"/2/users/{id}/public_keys"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless public_key_fields.nil?
+          query["public_key.fields"] = public_key_fields.is_a?(Array) ? public_key_fields.map(&:to_s).join(",") : public_key_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Get Bookmarks by Folder ID
+      def get_bookmarks_by_folder_id(id:, folder_id:, max_results: nil, pagination_token: nil, &block)
+        path = +"/2/users/{id}/bookmarks/folders/{folder_id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+        path.gsub!("{folder_id}", URI.encode_www_form_component(folder_id.to_s))
 
         query = {}
         unless max_results.nil?
           query["max_results"] = max_results.to_s
-        end
-        unless list_fields.nil?
-          query["list.fields"] = list_fields.is_a?(Array) ? list_fields.map(&:to_s).join(",") : list_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
         end
 
         headers = {}
         enum = @client.execute_paginated(
           method: "GET",
           path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          schemes: ["OAuth2UserToken", "UserToken"],
           pagination_param: "pagination_token",
           initial_token: pagination_token,
           base_query: query,
           headers: headers
         )
         block ? enum.each(&block) : enum
-      end
-
-      # Unblock User
-      def id_unblock(source_user_id:, target_user_id:)
-        path = +"/2/users/{source_user_id}/blocking/{target_user_id}"
-        path.gsub!("{source_user_id}", URI.encode_www_form_component(source_user_id.to_s))
-        path.gsub!("{target_user_id}", URI.encode_www_form_component(target_user_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Repost Post
-      def repost_post(id:, body:)
-        path = +"/2/users/{id}/retweets"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Delete Bookmark
-      def delete_bookmark(id:, tweet_id:)
-        path = +"/2/users/{id}/bookmarks/{tweet_id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-        path.gsub!("{tweet_id}", URI.encode_www_form_component(tweet_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
       end
 
       # Get Users by IDs
@@ -1050,24 +837,6 @@ module Xdk
         )
       end
 
-      # Block DMs
-      def block_dms(id:)
-        path = +"/2/users/{id}/dm/block"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
       # Get Followers
       def get_followers(id:, max_results: nil, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
         path = +"/2/users/{id}/followers"
@@ -1098,6 +867,320 @@ module Xdk
           headers: headers
         )
         block ? enum.each(&block) : enum
+      end
+
+      # Get Followed Lists
+      def get_followed_lists(id:, max_results: nil, pagination_token: nil, list_fields: nil, expansions: nil, user_fields: nil, &block)
+        path = +"/2/users/{id}/followed_lists"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless list_fields.nil?
+          query["list.fields"] = list_fields.is_a?(Array) ? list_fields.map(&:to_s).join(",") : list_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
+      end
+
+      # Follow List
+      def follow_list(id:, body:)
+        path = +"/2/users/{id}/followed_lists"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Get Bookmarks
+      def get_bookmarks(id:, max_results: nil, pagination_token: nil, post_fields: nil, expansions: nil, user_fields: nil, media_fields: nil, poll_fields: nil, place_fields: nil, &block)
+        path = +"/2/users/{id}/bookmarks"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless media_fields.nil?
+          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
+        end
+        unless poll_fields.nil?
+          query["poll.fields"] = poll_fields.is_a?(Array) ? poll_fields.map(&:to_s).join(",") : poll_fields.to_s
+        end
+        unless place_fields.nil?
+          query["place.fields"] = place_fields.is_a?(Array) ? place_fields.map(&:to_s).join(",") : place_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
+      end
+
+      # Create Bookmark
+      def create_bookmark(id:, body:)
+        path = +"/2/users/{id}/bookmarks"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Unblock DMs
+      def unblock_dms(id:)
+        path = +"/2/users/{id}/dm/unblock"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Like Post
+      def like_post(id:, body:)
+        path = +"/2/users/{id}/likes"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Unblock User
+      def id_unblock(source_user_id:, target_user_id:)
+        path = +"/2/users/{source_user_id}/blocking/{target_user_id}"
+        path.gsub!("{source_user_id}", URI.encode_www_form_component(source_user_id.to_s))
+        path.gsub!("{target_user_id}", URI.encode_www_form_component(target_user_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Block DMs
+      def block_dms(id:)
+        path = +"/2/users/{id}/dm/block"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Get Timeline
+      def get_timeline(id:, max_results: nil, pagination_token: nil, start_time: nil, end_time: nil, since_id: nil, until_id: nil, exclude: nil, post_fields: nil, expansions: nil, user_fields: nil, media_fields: nil, poll_fields: nil, place_fields: nil, &block)
+        path = +"/2/users/{id}/timelines/reverse_chronological"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless start_time.nil?
+          query["start_time"] = start_time.to_s
+        end
+        unless end_time.nil?
+          query["end_time"] = end_time.to_s
+        end
+        unless since_id.nil?
+          query["since_id"] = since_id.to_s
+        end
+        unless until_id.nil?
+          query["until_id"] = until_id.to_s
+        end
+        unless exclude.nil?
+          query["exclude"] = exclude.is_a?(Array) ? exclude.map(&:to_s).join(",") : exclude.to_s
+        end
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless media_fields.nil?
+          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
+        end
+        unless poll_fields.nil?
+          query["poll.fields"] = poll_fields.is_a?(Array) ? poll_fields.map(&:to_s).join(",") : poll_fields.to_s
+        end
+        unless place_fields.nil?
+          query["place.fields"] = place_fields.is_a?(Array) ? place_fields.map(&:to_s).join(",") : place_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
+      end
+
+      # Get List Memberships
+      def get_list_memberships(id:, max_results: nil, pagination_token: nil, list_fields: nil, expansions: nil, user_fields: nil, &block)
+        path = +"/2/users/{id}/list_memberships"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless list_fields.nil?
+          query["list.fields"] = list_fields.is_a?(Array) ? list_fields.map(&:to_s).join(",") : list_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
+      end
+
+      # Unlike Post
+      def unlike_post(id:, tweet_id:)
+        path = +"/2/users/{id}/likes/{tweet_id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+        path.gsub!("{tweet_id}", URI.encode_www_form_component(tweet_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Delete Bookmark
+      def delete_bookmark(id:, tweet_id:)
+        path = +"/2/users/{id}/bookmarks/{tweet_id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+        path.gsub!("{tweet_id}", URI.encode_www_form_component(tweet_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
       end
 
       # Get Mentions
@@ -1153,23 +1236,31 @@ module Xdk
         block ? enum.each(&block) : enum
       end
 
-      # Get Muting
-      def get_muting(id:, max_results: nil, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
-        path = +"/2/users/{id}/muting"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+      # Get Reposts of Me
+      def get_reposts_of_me(max_results: nil, pagination_token: nil, post_fields: nil, expansions: nil, user_fields: nil, media_fields: nil, poll_fields: nil, place_fields: nil, &block)
+        path = +"/2/users/reposts_of_me"
 
         query = {}
         unless max_results.nil?
           query["max_results"] = max_results.to_s
         end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
         end
         unless expansions.nil?
           query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
         end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless media_fields.nil?
+          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
+        end
+        unless poll_fields.nil?
+          query["poll.fields"] = poll_fields.is_a?(Array) ? poll_fields.map(&:to_s).join(",") : poll_fields.to_s
+        end
+        unless place_fields.nil?
+          query["place.fields"] = place_fields.is_a?(Array) ? place_fields.map(&:to_s).join(",") : place_fields.to_s
         end
 
         headers = {}
@@ -1183,97 +1274,6 @@ module Xdk
           headers: headers
         )
         block ? enum.each(&block) : enum
-      end
-
-      # Mute User
-      def mute_user(id:, body:)
-        path = +"/2/users/{id}/muting"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Unblock DMs
-      def unblock_dms(id:)
-        path = +"/2/users/{id}/dm/unblock"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Search Users
-      def search(query:, max_results: nil, next_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
-        path = +"/2/users/search"
-
-        query = {}
-        unless query.nil?
-          query["query"] = query.to_s
-        end
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          pagination_param: "next_token",
-          initial_token: next_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
-      end
-
-      # Unmute User
-      def unmute_user(source_user_id:, target_user_id:)
-        path = +"/2/users/{source_user_id}/muting/{target_user_id}"
-        path.gsub!("{source_user_id}", URI.encode_www_form_component(source_user_id.to_s))
-        path.gsub!("{target_user_id}", URI.encode_www_form_component(target_user_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
       end
     end
   end

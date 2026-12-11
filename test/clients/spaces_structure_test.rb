@@ -22,11 +22,11 @@ class SpacesStructureTest < Minitest::Test
     
     assert_respond_to sub, :get_by_creator_ids
     
-    assert_respond_to sub, :search
+    assert_respond_to sub, :get_posts
     
     assert_respond_to sub, :get_buyers
     
-    assert_respond_to sub, :get_posts
+    assert_respond_to sub, :search
     
   end
   

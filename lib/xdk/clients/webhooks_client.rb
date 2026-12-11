@@ -13,23 +13,6 @@ module Xdk
         @client = client
       end
 
-      # Get Stream Links
-      def get_stream_links()
-        path = +"/2/tweets/search/webhooks"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
       # Validate Webhook
       def validate(webhook_id:)
         path = +"/2/webhooks/{webhook_id}"
@@ -102,21 +85,19 @@ module Xdk
         )
       end
 
-      # Create Replay Job for Webhook
-      def create_webhook_replay_job(body:)
-        path = +"/2/webhooks/replay"
+      # Get Stream Links
+      def get_stream_links()
+        path = +"/2/tweets/search/webhooks"
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "POST",
+          method: "GET",
           path: path,
           schemes: ["BearerToken"],
           query: query,
           headers: headers,
-          body: body,
-          binary_request: false,
           binary_response: false
         )
       end
@@ -152,6 +133,25 @@ module Xdk
           method: "POST",
           path: path,
           schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Create Replay Job for Webhook
+      def create_webhook_replay_job(body:)
+        path = +"/2/webhooks/replay"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["BearerToken"],
           query: query,
           headers: headers,
           body: body,

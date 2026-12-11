@@ -8,9 +8,9 @@ require_relative "../test_helper"
 class CallsContractsTest < Minitest::Test
   
   
-  def test_contract_leave_call
+  def test_contract_get_call
     
-    mock_json = "{\"data\":{\"left\":true}}"
+    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"created_at\":\"test_value\",\"host_id\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"join_url\":\"test_value\",\"participant_count\":1,\"title\":\"test_value\",\"viewer_may_join\":true},\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -29,14 +29,14 @@ class CallsContractsTest < Minitest::Test
     
     
 
-    result = client.calls.leave_call(**kwargs)
+    result = client.calls.get_call(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
+    assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/calls/"
   end
   
@@ -148,12 +148,12 @@ class CallsContractsTest < Minitest::Test
   
   
   
-  def test_contract_respond_to_scheduled_call
+  def test_contract_create_call
     
-    mock_json = "{\"data\":{\"response\":\"test_value\"}}"
+    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"created_at\":\"test_value\",\"host_id\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"join_url\":\"test_value\",\"participant_count\":1,\"title\":\"test_value\",\"viewer_may_join\":true}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
-        status: 200,
+        status: 201,
         headers: { "content-type" => "application/json" },
         body: mock_json
       )
@@ -164,16 +164,12 @@ class CallsContractsTest < Minitest::Test
     kwargs = {}
     
     
-    kwargs[:id] = "test_id"
     
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"occurrence_start_time\":\"test_value\",\"response\":\"accepted\",\"scope\":\"all\"}")
+    kwargs[:body] = JSON.parse("{\"audio_only\":true,\"conversation_id\":\"test_value\",\"join_policy\":\"open\",\"title\":\"test_value\"}")
     
     
 
-    result = client.calls.respond_to_scheduled_call(**kwargs)
+    result = client.calls.create_call(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -181,14 +177,14 @@ class CallsContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/calls/scheduled/"
+    assert_includes adapter.requests.first[:url], "/2/calls"
   end
   
   
   
-  def test_contract_get_call
+  def test_contract_leave_call
     
-    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"created_at\":\"test_value\",\"host_id\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"join_url\":\"test_value\",\"participant_count\":1,\"title\":\"test_value\",\"viewer_may_join\":true},\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]}}"
+    mock_json = "{\"data\":{\"left\":true}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -207,14 +203,14 @@ class CallsContractsTest < Minitest::Test
     
     
 
-    result = client.calls.get_call(**kwargs)
+    result = client.calls.leave_call(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
+    assert_equal "POST", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/calls/"
   end
   
@@ -284,12 +280,12 @@ class CallsContractsTest < Minitest::Test
   
   
   
-  def test_contract_create_call
+  def test_contract_respond_to_scheduled_call
     
-    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"created_at\":\"test_value\",\"host_id\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"join_url\":\"test_value\",\"participant_count\":1,\"title\":\"test_value\",\"viewer_may_join\":true}}"
+    mock_json = "{\"data\":{\"response\":\"test_value\"}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
-        status: 201,
+        status: 200,
         headers: { "content-type" => "application/json" },
         body: mock_json
       )
@@ -300,12 +296,16 @@ class CallsContractsTest < Minitest::Test
     kwargs = {}
     
     
+    kwargs[:id] = "test_id"
     
-    kwargs[:body] = JSON.parse("{\"audio_only\":true,\"conversation_id\":\"test_value\",\"join_policy\":\"open\",\"title\":\"test_value\"}")
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"occurrence_start_time\":\"test_value\",\"response\":\"accepted\",\"scope\":\"all\"}")
     
     
 
-    result = client.calls.create_call(**kwargs)
+    result = client.calls.respond_to_scheduled_call(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -313,7 +313,7 @@ class CallsContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/calls"
+    assert_includes adapter.requests.first[:url], "/2/calls/scheduled/"
   end
   
   

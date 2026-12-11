@@ -8,6 +8,36 @@ require_relative "../test_helper"
 class TrendsContractsTest < Minitest::Test
   
   
+  def test_contract_get_personalized
+    
+    mock_json = "{\"data\":[{\"category\":\"test_value\",\"post_count\":\"test_value\",\"trend_name\":\"test_value\",\"trending_since\":\"test_value\"}]}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+
+    result = client.trends.get_personalized(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/users/personalized_trends"
+  end
+  
+  
+  
   def test_contract_get_locations
     
     mock_json = "{\"data\":[{\"country\":\"test_value\",\"country_code\":\"test_value\",\"name\":\"test_value\",\"parent_id\":1,\"place_type\":\"test_value\",\"woeid\":1}]}"
@@ -68,36 +98,6 @@ class TrendsContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/trends/by/woeid/"
-  end
-  
-  
-  
-  def test_contract_get_personalized
-    
-    mock_json = "{\"data\":[{\"category\":\"test_value\",\"post_count\":\"test_value\",\"trend_name\":\"test_value\",\"trending_since\":\"test_value\"}]}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-
-    result = client.trends.get_personalized(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/users/personalized_trends"
   end
   
   

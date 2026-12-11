@@ -13,18 +13,27 @@ module Xdk
         @client = client
       end
 
-      # Leave a Call
-      def leave_call(id:)
-        path = +"/2/calls/{id}/leave"
+      # Get a Call
+      def get_call(id:, call_fields: nil, expansions: nil, user_fields: nil)
+        path = +"/2/calls/{id}"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
+        unless call_fields.nil?
+          query["call.fields"] = call_fields.is_a?(Array) ? call_fields.map(&:to_s).join(",") : call_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
 
         headers = {}
         @client.execute_request(
-          method: "POST",
+          method: "GET",
           path: path,
-          schemes: ["OAuth2UserToken"],
+          schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
           binary_response: false
@@ -108,10 +117,9 @@ module Xdk
         )
       end
 
-      # Respond to a Scheduled Call
-      def respond_to_scheduled_call(id:, body:)
-        path = +"/2/calls/scheduled/{id}/rsvp"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+      # Create a Call
+      def create_call(body:)
+        path = +"/2/calls"
 
         query = {}
 
@@ -128,27 +136,18 @@ module Xdk
         )
       end
 
-      # Get a Call
-      def get_call(id:, call_fields: nil, expansions: nil, user_fields: nil)
-        path = +"/2/calls/{id}"
+      # Leave a Call
+      def leave_call(id:)
+        path = +"/2/calls/{id}/leave"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
-        unless call_fields.nil?
-          query["call.fields"] = call_fields.is_a?(Array) ? call_fields.map(&:to_s).join(",") : call_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
 
         headers = {}
         @client.execute_request(
-          method: "GET",
+          method: "POST",
           path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
+          schemes: ["OAuth2UserToken"],
           query: query,
           headers: headers,
           binary_response: false
@@ -212,9 +211,10 @@ module Xdk
         )
       end
 
-      # Create a Call
-      def create_call(body:)
-        path = +"/2/calls"
+      # Respond to a Scheduled Call
+      def respond_to_scheduled_call(id:, body:)
+        path = +"/2/calls/scheduled/{id}/rsvp"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
 

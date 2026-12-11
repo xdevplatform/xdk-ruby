@@ -13,44 +13,6 @@ module Xdk
         @client = client
       end
 
-      # Rotate Bot Token
-      def rotate_bot_token(id:, body:)
-        path = +"/2/bots/{id}/token"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Revoke Bot Token
-      def revoke_bot_token(id:)
-        path = +"/2/bots/{id}/token"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
       # Get Bots
       def get(user_fields: nil, expansions: nil, post_fields: nil)
         path = +"/2/bots"
@@ -128,6 +90,44 @@ module Xdk
           method: "DELETE",
           path: path,
           schemes: ["BearerToken", "OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Rotate Bot Token
+      def rotate_bot_token(id:, body:)
+        path = +"/2/bots/{id}/token"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Revoke Bot Token
+      def revoke_bot_token(id:)
+        path = +"/2/bots/{id}/token"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["BearerToken"],
           query: query,
           headers: headers,
           binary_response: false

@@ -13,66 +13,9 @@ module Xdk
         @client = client
       end
 
-      # Update Media Library Item
-      def update_in_library(media_key:, body:)
-        path = +"/2/media/library/{media_key}"
-        path.gsub!("{media_key}", URI.encode_www_form_component(media_key.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "PUT",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Remove Media Library Item
-      def remove_from_library(media_key:, body:)
-        path = +"/2/media/library/{media_key}"
-        path.gsub!("{media_key}", URI.encode_www_form_component(media_key.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Get Amplify Programs
-      def get_amplify_programs()
-        path = +"/2/media/amplify/programs"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Append Media Upload
-      def append_upload(id:, body:)
-        path = +"/2/media/upload/{id}/append"
+      # Finalize Media Upload
+      def finalize_upload(id:)
+        path = +"/2/media/upload/{id}/finalize"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -84,8 +27,6 @@ module Xdk
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
-          body: body,
-          binary_request: false,
           binary_response: false
         )
       end
@@ -109,201 +50,6 @@ module Xdk
           schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Add Post to Amplify Programs
-      def add_post_to_amplify_programs(body:)
-        path = +"/2/media/amplify/posts"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Get Media by Media Key
-      def get_by_key(media_key:, media_fields: nil)
-        path = +"/2/media/{media_key}"
-        path.gsub!("{media_key}", URI.encode_www_form_component(media_key.to_s))
-
-        query = {}
-        unless media_fields.nil?
-          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get Amplify Program Posts
-      def get_amplify_program_posts(program_id:)
-        path = +"/2/media/amplify/programs/{program_id}/posts"
-        path.gsub!("{program_id}", URI.encode_www_form_component(program_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get Amplify Program
-      def get_amplify_program(program_id:)
-        path = +"/2/media/amplify/programs/{program_id}"
-        path.gsub!("{program_id}", URI.encode_www_form_component(program_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get Media Upload Status
-      def get_upload_status(media_id:, command: nil)
-        path = +"/2/media/upload"
-
-        query = {}
-        unless media_id.nil?
-          query["media_id"] = media_id.to_s
-        end
-        unless command.nil?
-          query["command"] = command.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Upload Media
-      def upload(body:)
-        path = +"/2/media/upload"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Initialize Media Upload
-      def initialize_upload(body:)
-        path = +"/2/media/upload/initialize"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Get Media Library Categories
-      def get_library_categories(lang: nil)
-        path = +"/2/media/library/categories"
-
-        query = {}
-        unless lang.nil?
-          query["lang"] = lang.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Add Media to Library
-      def add_to_library(body:)
-        path = +"/2/media/library"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Create Media Metadata
-      def create_metadata(body:)
-        path = +"/2/media/metadata"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
           binary_response: false
         )
       end
@@ -378,9 +124,68 @@ module Xdk
         )
       end
 
-      # Finalize Media Upload
-      def finalize_upload(id:)
-        path = +"/2/media/upload/{id}/finalize"
+      # Add Post to Amplify Programs
+      def add_post_to_amplify_programs(body:)
+        path = +"/2/media/amplify/posts"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Update Media Library Item
+      def update_in_library(media_key:, body:)
+        path = +"/2/media/library/{media_key}"
+        path.gsub!("{media_key}", URI.encode_www_form_component(media_key.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "PUT",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Remove Media Library Item
+      def remove_from_library(media_key:, body:)
+        path = +"/2/media/library/{media_key}"
+        path.gsub!("{media_key}", URI.encode_www_form_component(media_key.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Append Media Upload
+      def append_upload(id:, body:)
+        path = +"/2/media/upload/{id}/append"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -392,6 +197,201 @@ module Xdk
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Get Amplify Programs
+      def get_amplify_programs()
+        path = +"/2/media/amplify/programs"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Get Amplify Program Posts
+      def get_amplify_program_posts(program_id:)
+        path = +"/2/media/amplify/programs/{program_id}/posts"
+        path.gsub!("{program_id}", URI.encode_www_form_component(program_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Initialize Media Upload
+      def initialize_upload(body:)
+        path = +"/2/media/upload/initialize"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Get Media Upload Status
+      def get_upload_status(media_id:, command: nil)
+        path = +"/2/media/upload"
+
+        query = {}
+        unless media_id.nil?
+          query["media_id"] = media_id.to_s
+        end
+        unless command.nil?
+          query["command"] = command.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Upload Media
+      def upload(body:)
+        path = +"/2/media/upload"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Get Media by Media Key
+      def get_by_key(media_key:, media_fields: nil)
+        path = +"/2/media/{media_key}"
+        path.gsub!("{media_key}", URI.encode_www_form_component(media_key.to_s))
+
+        query = {}
+        unless media_fields.nil?
+          query["media.fields"] = media_fields.is_a?(Array) ? media_fields.map(&:to_s).join(",") : media_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Get Amplify Program
+      def get_amplify_program(program_id:)
+        path = +"/2/media/amplify/programs/{program_id}"
+        path.gsub!("{program_id}", URI.encode_www_form_component(program_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Add Media to Library
+      def add_to_library(body:)
+        path = +"/2/media/library"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Get Media Library Categories
+      def get_library_categories(lang: nil)
+        path = +"/2/media/library/categories"
+
+        query = {}
+        unless lang.nil?
+          query["lang"] = lang.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Create Media Metadata
+      def create_metadata(body:)
+        path = +"/2/media/metadata"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
           binary_response: false
         )
       end

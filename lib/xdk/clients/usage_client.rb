@@ -13,6 +13,23 @@ module Xdk
         @client = client
       end
 
+      # Get Usage Credits
+      def get_credits()
+        path = +"/2/usage/credits"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
       # Get Usage
       def get(days: nil, usage_fields: nil)
         path = +"/2/usage/tweets"
@@ -30,23 +47,6 @@ module Xdk
           method: "GET",
           path: path,
           schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get Usage Credits
-      def get_credits()
-        path = +"/2/usage/credits"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken"],
           query: query,
           headers: headers,
           binary_response: false

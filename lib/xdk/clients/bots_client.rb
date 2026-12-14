@@ -58,44 +58,6 @@ module Xdk
         )
       end
 
-      # Update Bot
-      def update_bot(id:, body:)
-        path = +"/2/bots/{id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "PUT",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Delete Bot
-      def delete_bot(id:)
-        path = +"/2/bots/{id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
       # Rotate Bot Token
       def rotate_bot_token(id:, body:)
         path = +"/2/bots/{id}/token"
@@ -128,6 +90,44 @@ module Xdk
           method: "DELETE",
           path: path,
           schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Update Bot
+      def update_bot(id:, body:)
+        path = +"/2/bots/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "PUT",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Delete Bot
+      def delete_bot(id:)
+        path = +"/2/bots/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken"],
           query: query,
           headers: headers,
           binary_response: false

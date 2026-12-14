@@ -59,19 +59,49 @@ module Xdk
         block ? enum.each(&block) : enum
       end
 
-      # Get Community Notes Quota
-      def get_quota()
-        path = +"/2/notes/quota"
+      # Search for Community Notes Written
+      def search_written(test_mode:, max_results: nil, pagination_token: nil, note_fields: nil, &block)
+        path = +"/2/notes/search/notes_written"
+
+        query = {}
+        unless test_mode.nil?
+          query["test_mode"] = test_mode.to_s.downcase
+        end
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless note_fields.nil?
+          query["note.fields"] = note_fields.is_a?(Array) ? note_fields.map(&:to_s).join(",") : note_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
+      end
+
+      # Create a Community Note
+      def create(body:)
+        path = +"/2/notes"
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "GET",
+          method: "POST",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
+          body: body,
+          binary_request: false,
           binary_response: false
         )
       end
@@ -113,51 +143,21 @@ module Xdk
         )
       end
 
-      # Create a Community Note
-      def create(body:)
-        path = +"/2/notes"
+      # Get Community Notes Quota
+      def get_quota()
+        path = +"/2/notes/quota"
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "POST",
+          method: "GET",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
-          body: body,
-          binary_request: false,
           binary_response: false
         )
-      end
-
-      # Search for Community Notes Written
-      def search_written(test_mode:, max_results: nil, pagination_token: nil, note_fields: nil, &block)
-        path = +"/2/notes/search/notes_written"
-
-        query = {}
-        unless test_mode.nil?
-          query["test_mode"] = test_mode.to_s.downcase
-        end
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless note_fields.nil?
-          query["note.fields"] = note_fields.is_a?(Array) ? note_fields.map(&:to_s).join(",") : note_fields.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
       end
     end
   end

@@ -18,15 +18,15 @@ class CommunityNotesStructureTest < Minitest::Test
     
     assert_respond_to sub, :search_eligible_posts
     
-    assert_respond_to sub, :get_quota
+    assert_respond_to sub, :search_written
+    
+    assert_respond_to sub, :create
     
     assert_respond_to sub, :evaluate
     
     assert_respond_to sub, :delete
     
-    assert_respond_to sub, :create
-    
-    assert_respond_to sub, :search_written
+    assert_respond_to sub, :get_quota
     
   end
   

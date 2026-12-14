@@ -18,9 +18,9 @@ class TrendsStructureTest < Minitest::Test
     
     assert_respond_to sub, :get_personalized
     
-    assert_respond_to sub, :get_locations
-    
     assert_respond_to sub, :get_by_woeid
+    
+    assert_respond_to sub, :get_locations
     
   end
   

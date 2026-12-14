@@ -72,78 +72,6 @@ class BotsContractsTest < Minitest::Test
   
   
   
-  def test_contract_update_bot
-    
-    mock_json = "{\"data\":{\"updated\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"display_name\":\"test_value\",\"dm_permission\":\"everyone\",\"handle\":\"test_value\"}")
-    
-    
-
-    result = client.bots.update_bot(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "PUT", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/bots/"
-  end
-  
-  
-  
-  def test_contract_delete_bot
-    
-    mock_json = "{\"data\":{\"deleted\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-
-    result = client.bots.delete_bot(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/bots/"
-  end
-  
-  
-  
   def test_contract_rotate_bot_token
     
     mock_json = "{\"data\":{\"id\":\"1234567890\",\"name\":\"test_value\",\"scopes\":[\"test_value\"],\"token\":\"test_value\",\"token_expires_at_ms\":5000000000,\"username\":\"XDevelopers\"}}"
@@ -204,6 +132,78 @@ class BotsContractsTest < Minitest::Test
     
 
     result = client.bots.revoke_bot_token(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/bots/"
+  end
+  
+  
+  
+  def test_contract_update_bot
+    
+    mock_json = "{\"data\":{\"updated\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"display_name\":\"test_value\",\"dm_permission\":\"everyone\",\"handle\":\"test_value\"}")
+    
+    
+
+    result = client.bots.update_bot(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "PUT", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/bots/"
+  end
+  
+  
+  
+  def test_contract_delete_bot
+    
+    mock_json = "{\"data\":{\"deleted\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+
+    result = client.bots.delete_bot(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     

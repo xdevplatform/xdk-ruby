@@ -13,6 +13,27 @@ module Xdk
         @client = client
       end
 
+      # Get Community by ID
+      def get_by_id(id:, community_fields: nil)
+        path = +"/2/communities/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless community_fields.nil?
+          query["community.fields"] = community_fields.is_a?(Array) ? community_fields.map(&:to_s).join(",") : community_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
       # Search Communities
       def search(query:, max_results: nil, next_token: nil, pagination_token: nil, community_fields: nil, &block)
         path = +"/2/communities/search"
@@ -42,27 +63,6 @@ module Xdk
           headers: headers
         )
         block ? enum.each(&block) : enum
-      end
-
-      # Get Community by ID
-      def get_by_id(id:, community_fields: nil)
-        path = +"/2/communities/{id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-        unless community_fields.nil?
-          query["community.fields"] = community_fields.is_a?(Array) ? community_fields.map(&:to_s).join(",") : community_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
       end
     end
   end

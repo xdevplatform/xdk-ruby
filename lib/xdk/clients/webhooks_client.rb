@@ -13,6 +13,23 @@ module Xdk
         @client = client
       end
 
+      # Get Stream Links
+      def get_stream_links()
+        path = +"/2/tweets/search/webhooks"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
       # Create Replay Job for Webhook
       def create_webhook_replay_job(body:)
         path = +"/2/webhooks/replay"
@@ -28,42 +45,6 @@ module Xdk
           headers: headers,
           body: body,
           binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Validate Webhook
-      def validate(webhook_id:)
-        path = +"/2/webhooks/{webhook_id}"
-        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "PUT",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Delete Webhook
-      def delete(webhook_id:)
-        path = +"/2/webhooks/{webhook_id}"
-        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
           binary_response: false
         )
       end
@@ -107,17 +88,36 @@ module Xdk
         )
       end
 
-      # Get Stream Links
-      def get_stream_links()
-        path = +"/2/tweets/search/webhooks"
+      # Validate Webhook
+      def validate(webhook_id:)
+        path = +"/2/webhooks/{webhook_id}"
+        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "GET",
+          method: "PUT",
           path: path,
-          schemes: ["BearerToken"],
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Delete Webhook
+      def delete(webhook_id:)
+        path = +"/2/webhooks/{webhook_id}"
+        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
           binary_response: false

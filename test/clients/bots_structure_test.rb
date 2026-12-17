@@ -20,13 +20,13 @@ class BotsStructureTest < Minitest::Test
     
     assert_respond_to sub, :create_bot
     
-    assert_respond_to sub, :rotate_bot_token
-    
-    assert_respond_to sub, :revoke_bot_token
-    
     assert_respond_to sub, :update_bot
     
     assert_respond_to sub, :delete_bot
+    
+    assert_respond_to sub, :rotate_bot_token
+    
+    assert_respond_to sub, :revoke_bot_token
     
   end
   

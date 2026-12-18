@@ -8,40 +8,6 @@ require_relative "../test_helper"
 class NewsContractsTest < Minitest::Test
   
   
-  def test_contract_search
-    
-    mock_json = "{\"data\":[{\"category\":\"test_value\",\"cluster_posts_results\":[{\"post_id\":\"test_value\"}],\"contexts\":{},\"disclaimer\":\"test_value\",\"hook\":\"test_value\",\"id\":\"1234567890\",\"keywords\":{},\"name\":\"test_value\",\"summary\":\"test_value\",\"updated_at\":\"test_value\"}],\"meta\":{\"result_count\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:query] = "test_query"
-    
-    
-    
-
-    result = client.news.search(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/news/search"
-  end
-  
-  
-  
   def test_contract_get
     
     mock_json = "{\"data\":{\"category\":\"test_value\",\"cluster_posts_results\":[{\"post_id\":\"test_value\"}],\"contexts\":{},\"disclaimer\":\"test_value\",\"hook\":\"test_value\",\"id\":\"1234567890\",\"keywords\":{},\"name\":\"test_value\",\"summary\":\"test_value\",\"updated_at\":\"test_value\"}}"
@@ -72,6 +38,40 @@ class NewsContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/news/"
+  end
+  
+  
+  
+  def test_contract_search
+    
+    mock_json = "{\"data\":[{\"category\":\"test_value\",\"cluster_posts_results\":[{\"post_id\":\"test_value\"}],\"contexts\":{},\"disclaimer\":\"test_value\",\"hook\":\"test_value\",\"id\":\"1234567890\",\"keywords\":{},\"name\":\"test_value\",\"summary\":\"test_value\",\"updated_at\":\"test_value\"}],\"meta\":{\"result_count\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:query] = "test_query"
+    
+    
+    
+
+    result = client.news.search(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/news/search"
   end
   
   

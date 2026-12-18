@@ -13,9 +13,35 @@ module Xdk
         @client = client
       end
 
-      # Remove Members from a Chat Group Conversation
-      def remove_group_members(id:, body:)
-        path = +"/2/chat/conversations/{id}/members/remove"
+      # Get Chat Conversation Events
+      def get_conversation_events(id:, max_results: nil, pagination_token: nil, chat_message_event_fields: nil, &block)
+        path = +"/2/chat/conversations/{id}/events"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless chat_message_event_fields.nil?
+          query["chat_message_event.fields"] = chat_message_event_fields.is_a?(Array) ? chat_message_event_fields.map(&:to_s).join(",") : chat_message_event_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
+      end
+
+      # Reject Join Requests for a Chat Group Conversation
+      def reject_group_join_requests(id:, body:)
+        path = +"/2/chat/conversations/{id}/join_requests/reject"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -31,6 +57,123 @@ module Xdk
           binary_request: false,
           binary_response: false
         )
+      end
+
+      # Turn Off Disappearing Messages in a Chat Conversation
+      def delete_conversation_message_ttl(id:, body:)
+        path = +"/2/chat/conversations/{id}/message_ttl/remove"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Get Pending Admin Requests for a Chat Group Conversation
+      def get_group_admin_requests(id:, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
+        path = +"/2/chat/conversations/{id}/admin_requests"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
+      end
+
+      # Request Admin Permissions in a Chat Group Conversation
+      def create_group_admin_request(id:, body:)
+        path = +"/2/chat/conversations/{id}/admin_requests"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Turn On Disappearing Messages in a Chat Conversation
+      def update_conversation_message_ttl(id:, body:)
+        path = +"/2/chat/conversations/{id}/message_ttl"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "PUT",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Get Chat Message Requests
+      def get_message_requests(inbox_type: nil, max_results: nil, pagination_token: nil, chat_message_request_fields: nil, &block)
+        path = +"/2/chat/message_requests"
+
+        query = {}
+        unless inbox_type.nil?
+          query["inbox_type"] = inbox_type.to_s
+        end
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless chat_message_request_fields.nil?
+          query["chat_message_request.fields"] = chat_message_request_fields.is_a?(Array) ? chat_message_request_fields.map(&:to_s).join(",") : chat_message_request_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
       end
 
       # Archive a Chat Conversation
@@ -73,9 +216,31 @@ module Xdk
         )
       end
 
-      # Add Members to a Chat Group Conversation
-      def add_group_members(id:, body:)
-        path = +"/2/chat/conversations/{id}/members"
+      # Get a Chat Group Invite Link
+      def get_group_invite(id:, token:, chat_group_invite_fields: nil)
+        path = +"/2/chat/conversations/{id}/invites/{token}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+        path.gsub!("{token}", URI.encode_www_form_component(token.to_s))
+
+        query = {}
+        unless chat_group_invite_fields.nil?
+          query["chat_group_invite.fields"] = chat_group_invite_fields.is_a?(Array) ? chat_group_invite_fields.map(&:to_s).join(",") : chat_group_invite_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Add Admins to a Chat Group Conversation
+      def add_group_admins(id:, body:)
+        path = +"/2/chat/conversations/{id}/admins"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -93,9 +258,9 @@ module Xdk
         )
       end
 
-      # Request to Join a Chat Group
-      def create_group_join_request(id:, body:)
-        path = +"/2/chat/conversations/{id}/join_requests"
+      # Mark Conversation as Read
+      def mark_conversation_read(id:, body:)
+        path = +"/2/chat/conversations/{id}/read"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -113,9 +278,10 @@ module Xdk
         )
       end
 
-      # Initialize Chat Group
-      def initialize_group()
-        path = +"/2/chat/conversations/group/initialize"
+      # Remove Members from a Chat Group Conversation
+      def remove_group_members(id:, body:)
+        path = +"/2/chat/conversations/{id}/members/remove"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
 
@@ -126,6 +292,52 @@ module Xdk
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Get Chat Conversation Keys
+      def get_conversation_keys(id:, key_versions: nil, chat_conversation_key_fields: nil)
+        path = +"/2/chat/conversations/{id}/keys"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless key_versions.nil?
+          query["key_versions"] = key_versions.is_a?(Array) ? key_versions.map(&:to_s).join(",") : key_versions.to_s
+        end
+        unless chat_conversation_key_fields.nil?
+          query["chat_conversation_key.fields"] = chat_conversation_key_fields.is_a?(Array) ? chat_conversation_key_fields.map(&:to_s).join(",") : chat_conversation_key_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Add Conversation Keys
+      def add_conversation_keys(id:, body:)
+        path = +"/2/chat/conversations/{id}/keys"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
           binary_response: false
         )
       end
@@ -151,16 +363,16 @@ module Xdk
         )
       end
 
-      # Finalize Chat Media Upload
-      def media_upload_finalize(id:, body:)
-        path = +"/2/chat/media/upload/{id}/finalize"
+      # Update the Admin-Only Settings of a Chat Group Conversation
+      def update_group_admin_settings(id:, body:)
+        path = +"/2/chat/conversations/{id}/admin_settings"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "POST",
+          method: "PUT",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
@@ -171,103 +383,9 @@ module Xdk
         )
       end
 
-      # Get Chat Message Requests
-      def get_message_requests(inbox_type: nil, max_results: nil, pagination_token: nil, chat_message_request_fields: nil, &block)
-        path = +"/2/chat/message_requests"
-
-        query = {}
-        unless inbox_type.nil?
-          query["inbox_type"] = inbox_type.to_s
-        end
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless chat_message_request_fields.nil?
-          query["chat_message_request.fields"] = chat_message_request_fields.is_a?(Array) ? chat_message_request_fields.map(&:to_s).join(",") : chat_message_request_fields.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
-      end
-
-      # Get Chat Conversation Events
-      def get_conversation_events(id:, max_results: nil, pagination_token: nil, chat_message_event_fields: nil, &block)
-        path = +"/2/chat/conversations/{id}/events"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless chat_message_event_fields.nil?
-          query["chat_message_event.fields"] = chat_message_event_fields.is_a?(Array) ? chat_message_event_fields.map(&:to_s).join(",") : chat_message_event_fields.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
-      end
-
-      # Add Admins to a Chat Group Conversation
-      def add_group_admins(id:, body:)
-        path = +"/2/chat/conversations/{id}/admins"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Unmute a Chat Conversation
-      def unmute_conversation(id:, body:)
-        path = +"/2/chat/conversations/{id}/unmute"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Mute a Chat Conversation
-      def mute_conversation(id:, body:)
-        path = +"/2/chat/conversations/{id}/mute"
+      # Remove Admins from a Chat Group Conversation
+      def remove_group_admins(id:, body:)
+        path = +"/2/chat/conversations/{id}/admins/remove"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -306,87 +424,6 @@ module Xdk
         )
       end
 
-      # Get a Chat Group Invite Link
-      def get_group_invite(id:, token:, chat_group_invite_fields: nil)
-        path = +"/2/chat/conversations/{id}/invites/{token}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-        path.gsub!("{token}", URI.encode_www_form_component(token.to_s))
-
-        query = {}
-        unless chat_group_invite_fields.nil?
-          query["chat_group_invite.fields"] = chat_group_invite_fields.is_a?(Array) ? chat_group_invite_fields.map(&:to_s).join(",") : chat_group_invite_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Initialize Chat Media Upload
-      def media_upload_initialize(body:)
-        path = +"/2/chat/media/upload/initialize"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Delete a Chat Conversation
-      def delete_conversation(id:, body:)
-        path = +"/2/chat/conversations/{id}/delete"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Mark Conversation as Read
-      def mark_conversation_read(id:, body:)
-        path = +"/2/chat/conversations/{id}/read"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
       # Add Public Key
       def add_user_public_key(id:, body:)
         path = +"/2/users/{id}/public_keys"
@@ -407,9 +444,9 @@ module Xdk
         )
       end
 
-      # Enable a Chat Group Invite Link
-      def enable_group_invite(id:, body:)
-        path = +"/2/chat/conversations/{id}/invite"
+      # Mark Conversation as Unread
+      def mark_conversation_unread(id:)
+        path = +"/2/chat/conversations/{id}/unread"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -421,113 +458,13 @@ module Xdk
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
-          body: body,
-          binary_request: false,
           binary_response: false
         )
       end
 
-      # Download Chat Media
-      def media_download(id:, media_hash_key:)
-        path = +"/2/chat/media/{id}/{media_hash_key}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-        path.gsub!("{media_hash_key}", URI.encode_www_form_component(media_hash_key.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: true
-        )
-      end
-
-      # Reject Join Requests for a Chat Group Conversation
-      def reject_group_join_requests(id:, body:)
-        path = +"/2/chat/conversations/{id}/join_requests/reject"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Delete Chat Messages
-      def delete_messages(id:, body:)
-        path = +"/2/chat/conversations/{id}/messages/delete"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Get Chat Settings
-      def get_settings(chat_settings_fields: nil)
-        path = +"/2/chat/settings"
-
-        query = {}
-        unless chat_settings_fields.nil?
-          query["chat_settings.fields"] = chat_settings_fields.is_a?(Array) ? chat_settings_fields.map(&:to_s).join(",") : chat_settings_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Update Chat Settings
-      def update_settings(body:)
-        path = +"/2/chat/settings"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "PUT",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Turn Off Disappearing Messages in a Chat Conversation
-      def delete_conversation_message_ttl(id:, body:)
-        path = +"/2/chat/conversations/{id}/message_ttl/remove"
+      # Delete a Chat Conversation
+      def delete_conversation(id:, body:)
+        path = +"/2/chat/conversations/{id}/delete"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -600,38 +537,9 @@ module Xdk
         block ? enum.each(&block) : enum
       end
 
-      # Get Pending Admin Requests for a Chat Group Conversation
-      def get_group_admin_requests(id:, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
-        path = +"/2/chat/conversations/{id}/admin_requests"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
-        end
-
-        headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
-      end
-
-      # Request Admin Permissions in a Chat Group Conversation
-      def create_group_admin_request(id:, body:)
-        path = +"/2/chat/conversations/{id}/admin_requests"
+      # Add Members to a Chat Group Conversation
+      def add_group_members(id:, body:)
+        path = +"/2/chat/conversations/{id}/members"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -649,9 +557,49 @@ module Xdk
         )
       end
 
-      # Send Typing Indicator
-      def send_typing_indicator(id:)
-        path = +"/2/chat/conversations/{id}/typing"
+      # Update Screen Capture Settings for a Chat Conversation
+      def update_conversation_screen_capture(id:, body:)
+        path = +"/2/chat/conversations/{id}/screen_capture"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "PUT",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Append Chat Media Upload
+      def media_upload_append(id:, body:)
+        path = +"/2/chat/media/upload/{id}/append"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Accept a Chat Message Request
+      def accept_message_request(id:)
+        path = +"/2/chat/message_requests/{id}/accept"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
@@ -667,11 +615,228 @@ module Xdk
         )
       end
 
+      # Finalize Chat Media Upload
+      def media_upload_finalize(id:, body:)
+        path = +"/2/chat/media/upload/{id}/finalize"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Unmute a Chat Conversation
+      def unmute_conversation(id:, body:)
+        path = +"/2/chat/conversations/{id}/unmute"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Get Chat Settings
+      def get_settings(chat_settings_fields: nil)
+        path = +"/2/chat/settings"
+
+        query = {}
+        unless chat_settings_fields.nil?
+          query["chat_settings.fields"] = chat_settings_fields.is_a?(Array) ? chat_settings_fields.map(&:to_s).join(",") : chat_settings_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Update Chat Settings
+      def update_settings(body:)
+        path = +"/2/chat/settings"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "PUT",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Delete Chat Messages
+      def delete_messages(id:, body:)
+        path = +"/2/chat/conversations/{id}/messages/delete"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Enable a Chat Group Invite Link
+      def enable_group_invite(id:, body:)
+        path = +"/2/chat/conversations/{id}/invite"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Send Chat Message
+      def send_message(id:, body:)
+        path = +"/2/chat/conversations/{id}/messages"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Download Chat Media
+      def media_download(id:, media_hash_key:)
+        path = +"/2/chat/media/{id}/{media_hash_key}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+        path.gsub!("{media_hash_key}", URI.encode_www_form_component(media_hash_key.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: true
+        )
+      end
+
+      # Create Chat Group Conversation
+      def create_conversation(body:)
+        path = +"/2/chat/conversations/group"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Unarchive a Chat Conversation
+      def unarchive_conversation(id:, body:)
+        path = +"/2/chat/conversations/{id}/unarchive"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
       # Reject an Admin Request in a Chat Group Conversation
       def reject_group_admin_request(id:, user_id:, body:)
         path = +"/2/chat/conversations/{id}/admin_requests/{user_id}/reject"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
         path.gsub!("{user_id}", URI.encode_www_form_component(user_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Mute a Chat Conversation
+      def mute_conversation(id:, body:)
+        path = +"/2/chat/conversations/{id}/mute"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
 
@@ -709,225 +874,6 @@ module Xdk
           headers: headers
         )
         block ? enum.each(&block) : enum
-      end
-
-      # Accept a Chat Message Request
-      def accept_message_request(id:)
-        path = +"/2/chat/message_requests/{id}/accept"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Remove Admins from a Chat Group Conversation
-      def remove_group_admins(id:, body:)
-        path = +"/2/chat/conversations/{id}/admins/remove"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Create Chat Group Conversation
-      def create_conversation(body:)
-        path = +"/2/chat/conversations/group"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Disable a Chat Group Invite Link
-      def disable_group_invite(id:, body:)
-        path = +"/2/chat/conversations/{id}/invite/disable"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Update the Admin-Only Settings of a Chat Group Conversation
-      def update_group_admin_settings(id:, body:)
-        path = +"/2/chat/conversations/{id}/admin_settings"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "PUT",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Send Chat Message
-      def send_message(id:, body:)
-        path = +"/2/chat/conversations/{id}/messages"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Unarchive a Chat Conversation
-      def unarchive_conversation(id:, body:)
-        path = +"/2/chat/conversations/{id}/unarchive"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Turn On Disappearing Messages in a Chat Conversation
-      def update_conversation_message_ttl(id:, body:)
-        path = +"/2/chat/conversations/{id}/message_ttl"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "PUT",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Get Chat Conversation Keys
-      def get_conversation_keys(id:, key_versions: nil, chat_conversation_key_fields: nil)
-        path = +"/2/chat/conversations/{id}/keys"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-        unless key_versions.nil?
-          query["key_versions"] = key_versions.is_a?(Array) ? key_versions.map(&:to_s).join(",") : key_versions.to_s
-        end
-        unless chat_conversation_key_fields.nil?
-          query["chat_conversation_key.fields"] = chat_conversation_key_fields.is_a?(Array) ? chat_conversation_key_fields.map(&:to_s).join(",") : chat_conversation_key_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Add Conversation Keys
-      def add_conversation_keys(id:, body:)
-        path = +"/2/chat/conversations/{id}/keys"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Mark Conversation as Unread
-      def mark_conversation_unread(id:)
-        path = +"/2/chat/conversations/{id}/unread"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
       end
 
       # Get Chat Conversation
@@ -997,16 +943,33 @@ module Xdk
         )
       end
 
-      # Update Screen Capture Settings for a Chat Conversation
-      def update_conversation_screen_capture(id:, body:)
-        path = +"/2/chat/conversations/{id}/screen_capture"
+      # Initialize Chat Group
+      def initialize_group()
+        path = +"/2/chat/conversations/group/initialize"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Disable a Chat Group Invite Link
+      def disable_group_invite(id:, body:)
+        path = +"/2/chat/conversations/{id}/invite/disable"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
 
         headers = {}
         @client.execute_request(
-          method: "PUT",
+          method: "POST",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
@@ -1017,10 +980,47 @@ module Xdk
         )
       end
 
-      # Append Chat Media Upload
-      def media_upload_append(id:, body:)
-        path = +"/2/chat/media/upload/{id}/append"
+      # Send Typing Indicator
+      def send_typing_indicator(id:)
+        path = +"/2/chat/conversations/{id}/typing"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Request to Join a Chat Group
+      def create_group_join_request(id:, body:)
+        path = +"/2/chat/conversations/{id}/join_requests"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Initialize Chat Media Upload
+      def media_upload_initialize(body:)
+        path = +"/2/chat/media/upload/initialize"
 
         query = {}
 

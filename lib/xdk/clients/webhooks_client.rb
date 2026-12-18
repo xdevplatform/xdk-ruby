@@ -13,42 +13,6 @@ module Xdk
         @client = client
       end
 
-      # Get Stream Links
-      def get_stream_links()
-        path = +"/2/tweets/search/webhooks"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Create Replay Job for Webhook
-      def create_webhook_replay_job(body:)
-        path = +"/2/webhooks/replay"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
       # Get Webhook
       def get(webhook_config_fields: nil)
         path = +"/2/webhooks"
@@ -88,42 +52,6 @@ module Xdk
         )
       end
 
-      # Validate Webhook
-      def validate(webhook_id:)
-        path = +"/2/webhooks/{webhook_id}"
-        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "PUT",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Delete Webhook
-      def delete(webhook_id:)
-        path = +"/2/webhooks/{webhook_id}"
-        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
       # Create Stream Link
       def create_stream_link(webhook_id:)
         path = +"/2/tweets/search/webhooks/{webhook_id}"
@@ -154,6 +82,78 @@ module Xdk
           method: "DELETE",
           path: path,
           schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Get Stream Links
+      def get_stream_links()
+        path = +"/2/tweets/search/webhooks"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Create Replay Job for Webhook
+      def create_webhook_replay_job(body:)
+        path = +"/2/webhooks/replay"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Validate Webhook
+      def validate(webhook_id:)
+        path = +"/2/webhooks/{webhook_id}"
+        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "PUT",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Delete Webhook
+      def delete(webhook_id:)
+        path = +"/2/webhooks/{webhook_id}"
+        path.gsub!("{webhook_id}", URI.encode_www_form_component(webhook_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
           binary_response: false

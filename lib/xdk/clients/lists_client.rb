@@ -13,26 +13,6 @@ module Xdk
         @client = client
       end
 
-      # Create List
-      def create(body:, idempotency_key: nil)
-        path = +"/2/lists"
-
-        query = {}
-
-        headers = {}
-        headers["Idempotency-Key"] = idempotency_key.to_s unless idempotency_key.nil?
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
       # Get List Posts
       def get_posts(id:, max_results: nil, pagination_token: nil, post_fields: nil, expansions: nil, user_fields: nil, media_fields: nil, poll_fields: nil, place_fields: nil, &block)
         path = +"/2/lists/{id}/tweets"
@@ -72,6 +52,26 @@ module Xdk
           headers: headers
         )
         block ? enum.each(&block) : enum
+      end
+
+      # Create List
+      def create(body:, idempotency_key: nil)
+        path = +"/2/lists"
+
+        query = {}
+
+        headers = {}
+        headers["Idempotency-Key"] = idempotency_key.to_s unless idempotency_key.nil?
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
       end
 
       # Get List by ID
@@ -139,25 +139,6 @@ module Xdk
         )
       end
 
-      # Remove List Member
-      def remove_member_by_user_id(id:, user_id:)
-        path = +"/2/lists/{id}/members/{user_id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-        path.gsub!("{user_id}", URI.encode_www_form_component(user_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
       # Get List Members
       def get_members(id:, max_results: nil, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
         path = +"/2/lists/{id}/members"
@@ -206,6 +187,25 @@ module Xdk
           headers: headers,
           body: body,
           binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Remove List Member
+      def remove_member_by_user_id(id:, user_id:)
+        path = +"/2/lists/{id}/members/{user_id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+        path.gsub!("{user_id}", URI.encode_www_form_component(user_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
           binary_response: false
         )
       end

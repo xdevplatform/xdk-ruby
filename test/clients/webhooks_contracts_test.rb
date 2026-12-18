@@ -72,6 +72,74 @@ class WebhooksContractsTest < Minitest::Test
   
   
   
+  def test_contract_validate
+    
+    mock_json = "{\"data\":{\"valid\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:webhook_id] = "test_webhook_id"
+    
+    
+    
+
+    result = client.webhooks.validate(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "PUT", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/webhooks/"
+  end
+  
+  
+  
+  def test_contract_delete
+    
+    mock_json = "{\"data\":{\"deleted\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:webhook_id] = "test_webhook_id"
+    
+    
+    
+
+    result = client.webhooks.delete(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/webhooks/"
+  end
+  
+  
+  
   def test_contract_create_stream_link
     
     mock_json = "{\"data\":{\"provisioned\":true}}"
@@ -140,36 +208,6 @@ class WebhooksContractsTest < Minitest::Test
   
   
   
-  def test_contract_get_stream_links
-    
-    mock_json = "{\"data\":[{\"application_id\":\"test_value\",\"business_user_id\":\"test_value\",\"created_at\":\"test_value\",\"fields\":[\"test_value\"],\"instance_id\":\"test_value\",\"webhook_id\":\"test_value\"}]}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-
-    result = client.webhooks.get_stream_links(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/tweets/search/webhooks"
-  end
-  
-  
-  
   def test_contract_create_webhook_replay_job
     
     mock_json = "{\"data\":{\"created_at\":\"test_value\",\"job_id\":\"test_value\"}}"
@@ -204,9 +242,9 @@ class WebhooksContractsTest < Minitest::Test
   
   
   
-  def test_contract_validate
+  def test_contract_get_stream_links
     
-    mock_json = "{\"data\":{\"valid\":true}}"
+    mock_json = "{\"data\":[{\"application_id\":\"test_value\",\"business_user_id\":\"test_value\",\"created_at\":\"test_value\",\"fields\":[\"test_value\"],\"instance_id\":\"test_value\",\"webhook_id\":\"test_value\"}]}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -220,54 +258,16 @@ class WebhooksContractsTest < Minitest::Test
     kwargs = {}
     
     
-    kwargs[:webhook_id] = "test_webhook_id"
-    
-    
-    
 
-    result = client.webhooks.validate(**kwargs)
+    result = client.webhooks.get_stream_links(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "PUT", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/webhooks/"
-  end
-  
-  
-  
-  def test_contract_delete
-    
-    mock_json = "{\"data\":{\"deleted\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:webhook_id] = "test_webhook_id"
-    
-    
-    
-
-    result = client.webhooks.delete(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/webhooks/"
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/tweets/search/webhooks"
   end
   
   

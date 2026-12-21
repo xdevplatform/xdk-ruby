@@ -88,6 +88,23 @@ module Xdk
         )
       end
 
+      # Get Stream Links
+      def get_stream_links()
+        path = +"/2/tweets/search/webhooks"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
       # Create Stream Link
       def create_stream_link(webhook_id:)
         path = +"/2/tweets/search/webhooks/{webhook_id}"
@@ -139,23 +156,6 @@ module Xdk
           headers: headers,
           body: body,
           binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Get Stream Links
-      def get_stream_links()
-        path = +"/2/tweets/search/webhooks"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken"],
-          query: query,
-          headers: headers,
           binary_response: false
         )
       end

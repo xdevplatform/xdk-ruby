@@ -24,13 +24,13 @@ class WebhooksStructureTest < Minitest::Test
     
     assert_respond_to sub, :delete
     
+    assert_respond_to sub, :get_stream_links
+    
     assert_respond_to sub, :create_stream_link
     
     assert_respond_to sub, :delete_stream_link
     
     assert_respond_to sub, :create_webhook_replay_job
-    
-    assert_respond_to sub, :get_stream_links
     
   end
   

@@ -8,40 +8,6 @@ require_relative "../test_helper"
 class CallsContractsTest < Minitest::Test
   
   
-  def test_contract_create_call
-    
-    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"created_at\":\"test_value\",\"host_id\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"join_url\":\"test_value\",\"participant_count\":1,\"title\":\"test_value\",\"viewer_may_join\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 201,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"audio_only\":true,\"conversation_id\":\"test_value\",\"join_policy\":\"open\",\"title\":\"test_value\"}")
-    
-    
-
-    result = client.calls.create_call(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/calls"
-  end
-  
-  
-  
   def test_contract_get_scheduled_call
     
     mock_json = "{\"data\":{\"calendar\":\"test_value\",\"call_id\":\"test_value\",\"description\":\"test_value\",\"end_time\":\"test_value\",\"id\":\"1234567890\",\"invitees\":[{\"id\":\"1234567890\",\"response\":\"test_value\"}],\"join_url\":\"test_value\",\"occurrence_start_time\":\"test_value\",\"organizer_id\":\"test_value\",\"recurrence\":\"test_value\",\"start_time\":\"test_value\",\"status\":\"test_value\",\"time_zone\":\"test_value\",\"title\":\"test_value\"},\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]}}"
@@ -148,6 +114,44 @@ class CallsContractsTest < Minitest::Test
   
   
   
+  def test_contract_leave_call
+    
+    mock_json = "{\"data\":{\"left\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"session_id\":\"test_value\"}")
+    
+    
+
+    result = client.calls.leave_call(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/calls/"
+  end
+  
+  
+  
   def test_contract_respond_to_scheduled_call
     
     mock_json = "{\"data\":{\"response\":\"test_value\"}}"
@@ -182,6 +186,78 @@ class CallsContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/calls/scheduled/"
+  end
+  
+  
+  
+  def test_contract_join_call
+    
+    mock_json = "{\"data\":{\"admission\":\"test_value\",\"call\":{\"conversation_id\":\"test_value\",\"created_at\":\"test_value\",\"host_id\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"join_url\":\"test_value\",\"participant_count\":1,\"title\":\"test_value\",\"viewer_may_join\":true},\"expires_at\":\"test_value\",\"media_token\":\"test_value\",\"media_type\":\"test_value\",\"media_url\":\"test_value\",\"session_id\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"guest\":{\"avatar_url\":\"test_value\",\"display_name\":\"test_value\"},\"media\":{\"audio\":{\"encoding\":\"pcm16\",\"sample_rate\":1,\"streams\":\"mixed\"},\"camera_downlink\":{\"encoding\":\"h264\"},\"screen_share\":{\"encoding\":\"h264\"},\"type\":\"websocket\",\"video\":{\"encoding\":\"h264\"}}}")
+    
+    
+
+    result = client.calls.join_call(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/calls/"
+  end
+  
+  
+  
+  def test_contract_create_call
+    
+    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"created_at\":\"test_value\",\"host_id\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"join_url\":\"test_value\",\"participant_count\":1,\"title\":\"test_value\",\"viewer_may_join\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 201,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"audio_only\":true,\"conversation_id\":\"test_value\",\"join_policy\":\"open\",\"title\":\"test_value\"}")
+    
+    
+
+    result = client.calls.create_call(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/calls"
   end
   
   
@@ -246,82 +322,6 @@ class CallsContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/calls/scheduled"
-  end
-  
-  
-  
-  def test_contract_leave_call
-    
-    mock_json = "{\"data\":{\"left\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"session_id\":\"test_value\"}")
-    
-    
-
-    result = client.calls.leave_call(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/calls/"
-  end
-  
-  
-  
-  def test_contract_join_call
-    
-    mock_json = "{\"data\":{\"admission\":\"test_value\",\"call\":{\"conversation_id\":\"test_value\",\"created_at\":\"test_value\",\"host_id\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"join_url\":\"test_value\",\"participant_count\":1,\"title\":\"test_value\",\"viewer_may_join\":true},\"expires_at\":\"test_value\",\"media_token\":\"test_value\",\"media_type\":\"test_value\",\"media_url\":\"test_value\",\"session_id\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"guest\":{\"avatar_url\":\"test_value\",\"display_name\":\"test_value\"},\"media\":{\"audio\":{\"encoding\":\"pcm16\",\"sample_rate\":1,\"streams\":\"mixed\"},\"camera_downlink\":{\"encoding\":\"h264\"},\"screen_share\":{\"encoding\":\"h264\"},\"type\":\"websocket\",\"video\":{\"encoding\":\"h264\"}}}")
-    
-    
-
-    result = client.calls.join_call(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/calls/"
   end
   
   

@@ -8,6 +8,40 @@ require_relative "../test_helper"
 class ConnectionsContractsTest < Minitest::Test
   
   
+  def test_contract_delete_by_endpoint
+    
+    mock_json = "{\"data\":{\"failed_kills\":1,\"results\":[{\"success\":true,\"uuid\":\"test_value\"}],\"successful_kills\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:endpoint_id] = "test_endpoint_id"
+    
+    
+    
+
+    result = client.connections.delete_by_endpoint(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/connections/"
+  end
+  
+  
+  
   def test_contract_delete_all
     
     mock_json = "{\"data\":{\"failed_kills\":1,\"results\":[{\"success\":true,\"uuid\":\"test_value\"}],\"successful_kills\":1}}"
@@ -98,40 +132,6 @@ class ConnectionsContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "DELETE", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/connections"
-  end
-  
-  
-  
-  def test_contract_delete_by_endpoint
-    
-    mock_json = "{\"data\":{\"failed_kills\":1,\"results\":[{\"success\":true,\"uuid\":\"test_value\"}],\"successful_kills\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:endpoint_id] = "test_endpoint_id"
-    
-    
-    
-
-    result = client.connections.delete_by_endpoint(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/connections/"
   end
   
   

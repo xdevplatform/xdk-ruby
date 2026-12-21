@@ -13,6 +13,30 @@ module Xdk
         @client = client
       end
 
+      # Get Trends by WOEID
+      def get_by_woeid(woeid:, max_trends: nil, trend_fields: nil)
+        path = +"/2/trends/by/woeid/{woeid}"
+        path.gsub!("{woeid}", URI.encode_www_form_component(woeid.to_s))
+
+        query = {}
+        unless max_trends.nil?
+          query["max_trends"] = max_trends.to_s
+        end
+        unless trend_fields.nil?
+          query["trend.fields"] = trend_fields.is_a?(Array) ? trend_fields.map(&:to_s).join(",") : trend_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
       # Get Trend Locations
       def get_locations(trend_location_fields: nil)
         path = +"/2/trends/locations"
@@ -47,30 +71,6 @@ module Xdk
           method: "GET",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Get Trends by WOEID
-      def get_by_woeid(woeid:, max_trends: nil, trend_fields: nil)
-        path = +"/2/trends/by/woeid/{woeid}"
-        path.gsub!("{woeid}", URI.encode_www_form_component(woeid.to_s))
-
-        query = {}
-        unless max_trends.nil?
-          query["max_trends"] = max_trends.to_s
-        end
-        unless trend_fields.nil?
-          query["trend.fields"] = trend_fields.is_a?(Array) ? trend_fields.map(&:to_s).join(",") : trend_fields.to_s
-        end
-
-        headers = {}
-        @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken"],
           query: query,
           headers: headers,
           binary_response: false

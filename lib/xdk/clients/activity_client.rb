@@ -13,44 +13,6 @@ module Xdk
         @client = client
       end
 
-      # Update X Activity Subscription
-      def update_subscription(subscription_id:, body:)
-        path = +"/2/activity/subscriptions/{subscription_id}"
-        path.gsub!("{subscription_id}", URI.encode_www_form_component(subscription_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "PUT",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Delete X Activity Subscription
-      def delete_subscription(subscription_id:)
-        path = +"/2/activity/subscriptions/{subscription_id}"
-        path.gsub!("{subscription_id}", URI.encode_www_form_component(subscription_id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "DELETE",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
       # Get X Activity Subscriptions
       def get_subscriptions(max_results: nil, pagination_token: nil, user_id: nil, &block)
         path = +"/2/activity/subscriptions"
@@ -109,6 +71,44 @@ module Xdk
           method: "DELETE",
           path: path,
           schemes: ["BearerToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Update X Activity Subscription
+      def update_subscription(subscription_id:, body:)
+        path = +"/2/activity/subscriptions/{subscription_id}"
+        path.gsub!("{subscription_id}", URI.encode_www_form_component(subscription_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "PUT",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Delete X Activity Subscription
+      def delete_subscription(subscription_id:)
+        path = +"/2/activity/subscriptions/{subscription_id}"
+        path.gsub!("{subscription_id}", URI.encode_www_form_component(subscription_id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "DELETE",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
           binary_response: false

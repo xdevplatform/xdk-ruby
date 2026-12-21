@@ -8,9 +8,9 @@ require_relative "../test_helper"
 class ChatContractsTest < Minitest::Test
   
   
-  def test_contract_update_group_admin_settings
+  def test_contract_get_settings
     
-    mock_json = "{\"data\":{\"updated\":true}}"
+    mock_json = "{\"data\":{\"allow_dms_from\":\"test_value\",\"always_allow_dms_from_subscribers\":true,\"av_settings\":{\"av_call_permissions\":{},\"has_av_calls_enabled\":true,\"has_enhanced_call_privacy_enabled\":true},\"dm_quality_filter\":\"test_value\",\"dm_receipt_settings\":\"test_value\"}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -24,50 +24,8 @@ class ChatContractsTest < Minitest::Test
     kwargs = {}
     
     
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"add_member\":true,\"block_screen_capture\":true,\"edit_group_info\":true,\"edit_message_ttl\":true,\"send_message\":true,\"start_call\":true}")
-    
-    
 
-    result = client.chat.update_group_admin_settings(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "PUT", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_get_conversation_events
-    
-    mock_json = "{\"data\":[{\"conversation_id\":\"test_value\",\"conversation_key_version\":\"test_value\",\"conversation_token\":\"test_value\",\"created_at\":\"2025-01-15T12:00:00.000Z\",\"encoded_event\":\"test_value\",\"id\":\"1234567890\",\"is_trusted\":true,\"message_event_signature\":{},\"previous_id\":\"test_value\",\"sender_id\":\"test_value\"}],\"meta\":{\"conversation_key_events\":[\"test_value\"],\"has_more\":true,\"result_count\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-
-    result = client.chat.get_conversation_events(**kwargs)
+    result = client.chat.get_settings(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -75,14 +33,150 @@ class ChatContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/settings"
+  end
+  
+  
+  
+  def test_contract_update_settings
+    
+    mock_json = "{\"data\":{\"allow_dms_from\":\"all\",\"always_allow_dms_from_subscribers\":true,\"av_settings\":{\"av_call_permissions\":{},\"has_av_calls_enabled\":true,\"has_enhanced_call_privacy_enabled\":true},\"dm_quality_filter\":\"enabled\",\"dm_receipt_settings\":\"all_enabled\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"allow_dms_from\":\"all\",\"always_allow_dms_from_subscribers\":true,\"av_settings\":{\"av_call_permissions\":{\"accept_calls_from_addressbook\":true,\"accept_calls_from_everyone\":true,\"accept_calls_from_following\":true,\"accept_calls_from_verified\":true},\"has_av_calls_enabled\":true,\"has_enhanced_call_privacy_enabled\":true},\"dm_quality_filter\":\"enabled\",\"dm_receipt_settings\":\"all_enabled\"}")
+    
+    
+
+    result = client.chat.update_settings(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "PUT", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/settings"
+  end
+  
+  
+  
+  def test_contract_media_upload_initialize
+    
+    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"media_hash_key\":\"test_value\",\"session_id\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"conversation_id\":\"test_value\",\"total_bytes\":5000000000}")
+    
+    
+
+    result = client.chat.media_upload_initialize(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/media/upload/initialize"
+  end
+  
+  
+  
+  def test_contract_get_conversations
+    
+    mock_json = "{\"data\":[{\"admin_ids\":[\"test_value\"],\"admin_settings\":{},\"created_at\":\"2025-01-15T12:00:00.000Z\",\"group_avatar_url\":\"test_value\",\"group_description\":\"test_value\",\"group_description_key_version\":\"test_value\",\"group_name\":\"test_value\",\"id\":\"1234567890\",\"invite\":{\"invite_url\":\"test_value\"},\"is_archived\":true,\"is_muted\":true,\"last_read_event_id\":\"test_value\",\"member_ids\":[\"test_value\"],\"message_ttl_ms\":5000000000,\"newest_event_id\":\"test_value\",\"participant_ids\":[\"test_value\"],\"pending_member_ids\":[\"test_value\"],\"screen_capture_blocking_enabled\":true,\"screen_capture_detection_enabled\":true,\"type\":\"test_value\",\"unread\":true,\"updated_at\":\"2025-01-15T12:00:00.000Z\"}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"has_message_requests\":true,\"has_more\":true,\"result_count\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+
+    result = client.chat.get_conversations(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations"
+  end
+  
+  
+  
+  def test_contract_send_message
+    
+    mock_json = "{\"data\":{\"encoded_message_event\":\"test_value\",\"id\":\"1234567890\",\"is_message_request\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 201,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"content\":{\"message\":{\"text\":\"Hello from XDK!\"},\"reaction_add\":{\"emoji\":\"test_value\",\"event_id\":\"test_value\"},\"reaction_remove\":{\"emoji\":\"test_value\",\"event_id\":\"test_value\"}},\"conversation_token\":\"test_value\",\"encoded_message_create_event\":\"test_value\",\"encoded_message_event_signature\":\"test_value\",\"message_id\":\"test_value\",\"xdk_version\":\"test_value\"}")
+    
+    
+
+    result = client.chat.send_message(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
   end
   
   
   
-  def test_contract_reject_group_admin_request
+  def test_contract_enable_group_invite
     
-    mock_json = "{\"data\":{\"rejected\":true}}"
+    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"expires_at\":\"test_value\",\"group_avatar_url\":\"test_value\",\"group_name\":\"test_value\",\"invite_url\":\"test_value\",\"token\":\"test_value\",\"welcome_message\":\"test_value\"}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -100,7 +194,41 @@ class ChatContractsTest < Minitest::Test
     
     
     
-    kwargs[:user_id] = "test_user_id"
+    
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"affiliate_user_id\":\"test_value\",\"decrypted_avatar_url\":\"test_value\",\"decrypted_title\":\"test_value\",\"invite_url\":\"test_value\",\"validity_duration_msec\":\"test_value\",\"validity_expiry_timestamp_msec\":\"test_value\",\"welcome_message\":\"test_value\"}")
+    
+    
+
+    result = client.chat.enable_group_invite(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_mark_conversation_read
+    
+    mock_json = "{\"data\":{\"success\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
     
     
     
@@ -109,7 +237,7 @@ class ChatContractsTest < Minitest::Test
     
     
 
-    result = client.chat.reject_group_admin_request(**kwargs)
+    result = client.chat.mark_conversation_read(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -160,9 +288,9 @@ class ChatContractsTest < Minitest::Test
   
   
   
-  def test_contract_delete_conversation
+  def test_contract_remove_group_admins
     
-    mock_json = "{\"data\":{\"deleted\":true}}"
+    mock_json = "{\"data\":{\"removed\":true}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -181,11 +309,11 @@ class ChatContractsTest < Minitest::Test
     
     
     
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"user_ids\":[\"test_value\"]}")
     
     
 
-    result = client.chat.delete_conversation(**kwargs)
+    result = client.chat.remove_group_admins(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -193,264 +321,6 @@ class ChatContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_media_upload_initialize
-    
-    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"media_hash_key\":\"test_value\",\"session_id\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"conversation_id\":\"test_value\",\"total_bytes\":5000000000}")
-    
-    
-
-    result = client.chat.media_upload_initialize(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/media/upload/initialize"
-  end
-  
-  
-  
-  def test_contract_media_upload_append
-    
-    mock_json = "{\"data\":{\"expires_at\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"conversation_id\":\"test_value\",\"media\":\"test_value\",\"media_hash_key\":\"test_value\",\"segment_index\":1}")
-    
-    
-
-    result = client.chat.media_upload_append(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/media/upload/"
-  end
-  
-  
-  
-  def test_contract_archive_conversation
-    
-    mock_json = "{\"data\":{\"archived\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
-    
-    
-
-    result = client.chat.archive_conversation(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_unarchive_conversation_legacy
-    
-    mock_json = "{\"data\":{\"archived\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
-    
-    
-
-    result = client.chat.unarchive_conversation_legacy(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "DELETE", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_update_conversation_message_ttl
-    
-    mock_json = "{\"data\":{\"updated\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"message_ttl_ms\":\"test_value\"}")
-    
-    
-
-    result = client.chat.update_conversation_message_ttl(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "PUT", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_unarchive_conversation
-    
-    mock_json = "{\"data\":{\"archived\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
-    
-    
-
-    result = client.chat.unarchive_conversation(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_get_conversation_pinned_messages
-    
-    mock_json = "{\"data\":[{\"encoded_event\":\"test_value\"}],\"meta\":{\"result_count\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-
-    result = client.chat.get_conversation_pinned_messages(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
   end
   
@@ -494,9 +364,9 @@ class ChatContractsTest < Minitest::Test
   
   
   
-  def test_contract_add_group_admins
+  def test_contract_disable_group_invite
     
-    mock_json = "{\"data\":{\"added\":true}}"
+    mock_json = "{\"data\":{\"disabled\":true}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -515,11 +385,11 @@ class ChatContractsTest < Minitest::Test
     
     
     
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"user_ids\":[\"test_value\"]}")
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
     
     
 
-    result = client.chat.add_group_admins(**kwargs)
+    result = client.chat.disable_group_invite(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -532,12 +402,114 @@ class ChatContractsTest < Minitest::Test
   
   
   
-  def test_contract_send_message
+  def test_contract_media_download
     
-    mock_json = "{\"data\":{\"encoded_message_event\":\"test_value\",\"id\":\"1234567890\",\"is_message_request\":true}}"
+    expected_body = "\x00\x01XDK\xff".b
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
-        status: 201,
+        status: 200,
+        headers: { "content-type" => "application/octet-stream" },
+        body: expected_body
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    kwargs[:media_hash_key] = "test_media_hash_key"
+    
+    
+    
+
+    result = client.chat.media_download(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    assert_equal expected_body, result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/media/"
+  end
+  
+  
+  
+  def test_contract_get_conversation_pinned_messages
+    
+    mock_json = "{\"data\":[{\"encoded_event\":\"test_value\"}],\"meta\":{\"result_count\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+
+    result = client.chat.get_conversation_pinned_messages(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_get_message_requests
+    
+    mock_json = "{\"data\":[{\"conversation_id\":\"test_value\",\"conversation_key_events\":[\"test_value\"],\"encoded_message_create_event\":\"test_value\",\"has_more_events\":true,\"message_events\":[\"test_value\"],\"sender_id\":\"test_value\",\"sender_recently_modified_profile\":true,\"social_proof_user_ids\":[\"test_value\"]}],\"meta\":{\"result_count\":1,\"total_count\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+
+    result = client.chat.get_message_requests(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/message_requests"
+  end
+  
+  
+  
+  def test_contract_media_upload_append
+    
+    mock_json = "{\"data\":{\"expires_at\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
         headers: { "content-type" => "application/json" },
         body: mock_json
       )
@@ -553,11 +525,11 @@ class ChatContractsTest < Minitest::Test
     
     
     
-    kwargs[:body] = JSON.parse("{\"content\":{\"message\":{\"text\":\"Hello from XDK!\"},\"reaction_add\":{\"emoji\":\"test_value\",\"event_id\":\"test_value\"},\"reaction_remove\":{\"emoji\":\"test_value\",\"event_id\":\"test_value\"}},\"conversation_token\":\"test_value\",\"encoded_message_create_event\":\"test_value\",\"encoded_message_event_signature\":\"test_value\",\"message_id\":\"test_value\",\"xdk_version\":\"test_value\"}")
+    kwargs[:body] = JSON.parse("{\"conversation_id\":\"test_value\",\"media\":\"test_value\",\"media_hash_key\":\"test_value\",\"segment_index\":1}")
     
     
 
-    result = client.chat.send_message(**kwargs)
+    result = client.chat.media_upload_append(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -565,7 +537,41 @@ class ChatContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+    assert_includes adapter.requests.first[:url], "/2/chat/media/upload/"
+  end
+  
+  
+  
+  def test_contract_accept_message_request
+    
+    mock_json = "{\"data\":{\"accepted\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+
+    result = client.chat.accept_message_request(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/message_requests/"
   end
   
   
@@ -608,9 +614,9 @@ class ChatContractsTest < Minitest::Test
   
   
   
-  def test_contract_remove_group_admins
+  def test_contract_add_group_members
     
-    mock_json = "{\"data\":{\"removed\":true}}"
+    mock_json = "{\"data\":{\"conversation_key_change_sequence_id\":\"test_value\",\"current_member_ids\":[\"test_value\"]}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -629,49 +635,11 @@ class ChatContractsTest < Minitest::Test
     
     
     
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"user_ids\":[\"test_value\"]}")
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"conversation_key_version\":\"test_value\",\"conversation_participant_keys\":[{\"encrypted_conversation_key\":\"test_value\",\"public_key_version\":\"test_value\",\"user_id\":\"1234567890\"}],\"encrypted_avatar_url\":\"test_value\",\"encrypted_description\":\"test_value\",\"encrypted_title\":\"test_value\",\"user_ids\":[\"test_value\"]}")
     
     
 
-    result = client.chat.remove_group_admins(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_delete_conversation_message_ttl
-    
-    mock_json = "{\"data\":{\"deleted\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
-    
-    
-
-    result = client.chat.delete_conversation_message_ttl(**kwargs)
+    result = client.chat.add_group_members(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -718,9 +686,9 @@ class ChatContractsTest < Minitest::Test
   
   
   
-  def test_contract_enable_group_invite
+  def test_contract_unmute_conversation
     
-    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"expires_at\":\"test_value\",\"group_avatar_url\":\"test_value\",\"group_name\":\"test_value\",\"invite_url\":\"test_value\",\"token\":\"test_value\",\"welcome_message\":\"test_value\"}}"
+    mock_json = "{\"data\":{\"muted\":true}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -739,11 +707,11 @@ class ChatContractsTest < Minitest::Test
     
     
     
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"affiliate_user_id\":\"test_value\",\"decrypted_avatar_url\":\"test_value\",\"decrypted_title\":\"test_value\",\"invite_url\":\"test_value\",\"validity_duration_msec\":\"test_value\",\"validity_expiry_timestamp_msec\":\"test_value\",\"welcome_message\":\"test_value\"}")
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
     
     
 
-    result = client.chat.enable_group_invite(**kwargs)
+    result = client.chat.unmute_conversation(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -866,9 +834,9 @@ class ChatContractsTest < Minitest::Test
   
   
   
-  def test_contract_get_settings
+  def test_contract_get_message_request
     
-    mock_json = "{\"data\":{\"allow_dms_from\":\"test_value\",\"always_allow_dms_from_subscribers\":true,\"av_settings\":{\"av_call_permissions\":{},\"has_av_calls_enabled\":true,\"has_enhanced_call_privacy_enabled\":true},\"dm_quality_filter\":\"test_value\",\"dm_receipt_settings\":\"test_value\"}}"
+    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"conversation_key_events\":[\"test_value\"],\"has_more_events\":true,\"message_events\":[\"test_value\"],\"message_request_state\":\"test_value\",\"participant_id\":\"test_value\"}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -882,8 +850,12 @@ class ChatContractsTest < Minitest::Test
     kwargs = {}
     
     
+    kwargs[:id] = "test_id"
+    
+    
+    
 
-    result = client.chat.get_settings(**kwargs)
+    result = client.chat.get_message_request(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -891,78 +863,14 @@ class ChatContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/settings"
+    assert_includes adapter.requests.first[:url], "/2/chat/message_requests/"
   end
   
   
   
-  def test_contract_update_settings
+  def test_contract_delete_conversation_message_ttl
     
-    mock_json = "{\"data\":{\"allow_dms_from\":\"all\",\"always_allow_dms_from_subscribers\":true,\"av_settings\":{\"av_call_permissions\":{},\"has_av_calls_enabled\":true,\"has_enhanced_call_privacy_enabled\":true},\"dm_quality_filter\":\"enabled\",\"dm_receipt_settings\":\"all_enabled\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"allow_dms_from\":\"all\",\"always_allow_dms_from_subscribers\":true,\"av_settings\":{\"av_call_permissions\":{\"accept_calls_from_addressbook\":true,\"accept_calls_from_everyone\":true,\"accept_calls_from_following\":true,\"accept_calls_from_verified\":true},\"has_av_calls_enabled\":true,\"has_enhanced_call_privacy_enabled\":true},\"dm_quality_filter\":\"enabled\",\"dm_receipt_settings\":\"all_enabled\"}")
-    
-    
-
-    result = client.chat.update_settings(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "PUT", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/settings"
-  end
-  
-  
-  
-  def test_contract_get_conversations
-    
-    mock_json = "{\"data\":[{\"admin_ids\":[\"test_value\"],\"admin_settings\":{},\"created_at\":\"2025-01-15T12:00:00.000Z\",\"group_avatar_url\":\"test_value\",\"group_description\":\"test_value\",\"group_description_key_version\":\"test_value\",\"group_name\":\"test_value\",\"id\":\"1234567890\",\"invite\":{\"invite_url\":\"test_value\"},\"is_archived\":true,\"is_muted\":true,\"last_read_event_id\":\"test_value\",\"member_ids\":[\"test_value\"],\"message_ttl_ms\":5000000000,\"newest_event_id\":\"test_value\",\"participant_ids\":[\"test_value\"],\"pending_member_ids\":[\"test_value\"],\"screen_capture_blocking_enabled\":true,\"screen_capture_detection_enabled\":true,\"type\":\"test_value\",\"unread\":true,\"updated_at\":\"2025-01-15T12:00:00.000Z\"}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"has_message_requests\":true,\"has_more\":true,\"result_count\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-
-    result = client.chat.get_conversations(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations"
-  end
-  
-  
-  
-  def test_contract_unmute_conversation
-    
-    mock_json = "{\"data\":{\"muted\":true}}"
+    mock_json = "{\"data\":{\"deleted\":true}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -985,83 +893,7 @@ class ChatContractsTest < Minitest::Test
     
     
 
-    result = client.chat.unmute_conversation(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_mark_conversation_read
-    
-    mock_json = "{\"data\":{\"success\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
-    
-    
-
-    result = client.chat.mark_conversation_read(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_mute_conversation
-    
-    mock_json = "{\"data\":{\"muted\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
-    
-    
-
-    result = client.chat.mute_conversation(**kwargs)
+    result = client.chat.delete_conversation_message_ttl(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -1100,124 +932,6 @@ class ChatContractsTest < Minitest::Test
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/chat/conversations/group/initialize"
-  end
-  
-  
-  
-  def test_contract_approve_group_admin_request
-    
-    mock_json = "{\"data\":{\"approved\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    kwargs[:user_id] = "test_user_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
-    
-    
-
-    result = client.chat.approve_group_admin_request(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_disable_group_invite
-    
-    mock_json = "{\"data\":{\"disabled\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
-    
-    
-
-    result = client.chat.disable_group_invite(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_media_download
-    
-    expected_body = "\x00\x01XDK\xff".b
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/octet-stream" },
-        body: expected_body
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    kwargs[:media_hash_key] = "test_media_hash_key"
-    
-    
-    
-
-    result = client.chat.media_download(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    assert_equal expected_body, result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/media/"
   end
   
   
@@ -1282,362 +996,6 @@ class ChatContractsTest < Minitest::Test
     
 
     result = client.chat.create_group_admin_request(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_get_message_request
-    
-    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"conversation_key_events\":[\"test_value\"],\"has_more_events\":true,\"message_events\":[\"test_value\"],\"message_request_state\":\"test_value\",\"participant_id\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-
-    result = client.chat.get_message_request(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/message_requests/"
-  end
-  
-  
-  
-  def test_contract_add_user_public_key
-    
-    mock_json = "{\"data\":{\"juicebox_config\":{},\"public_key_version\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"public_key\":{\"identity_public_key_signature\":\"test_value\",\"public_key\":\"test_value\",\"public_key_fingerprint\":\"test_value\",\"registration_method\":\"test_value\",\"signing_public_key\":\"test_value\",\"signing_public_key_signature\":\"test_value\"}}")
-    
-    
-
-    result = client.chat.add_user_public_key(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/users/"
-  end
-  
-  
-  
-  def test_contract_update_conversation_screen_capture
-    
-    mock_json = "{\"data\":{\"blocking\":true,\"detection\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"blocking\":true,\"blocking_action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"detection\":true,\"detection_action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
-    
-    
-
-    result = client.chat.update_conversation_screen_capture(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "PUT", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_get_group_invite
-    
-    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"expires_at\":\"test_value\",\"group_avatar_url\":\"test_value\",\"group_name\":\"test_value\",\"invite_url\":\"test_value\",\"join_state\":\"test_value\",\"member_count\":1,\"token\":\"test_value\",\"welcome_message\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    kwargs[:token] = "test_token"
-    
-    
-    
-
-    result = client.chat.get_group_invite(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_get_message_requests
-    
-    mock_json = "{\"data\":[{\"conversation_id\":\"test_value\",\"conversation_key_events\":[\"test_value\"],\"encoded_message_create_event\":\"test_value\",\"has_more_events\":true,\"message_events\":[\"test_value\"],\"sender_id\":\"test_value\",\"sender_recently_modified_profile\":true,\"social_proof_user_ids\":[\"test_value\"]}],\"meta\":{\"result_count\":1,\"total_count\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-
-    result = client.chat.get_message_requests(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/message_requests"
-  end
-  
-  
-  
-  def test_contract_create_conversation
-    
-    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"conversation_key_change_sequence_id\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 201,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"base64_encoded_key_rotation\":\"test_value\",\"conversation_id\":\"test_value\",\"conversation_key_version\":\"test_value\",\"conversation_participant_keys\":[{\"encrypted_conversation_key\":\"test_value\",\"public_key_version\":\"test_value\",\"user_id\":\"1234567890\"}],\"group_admins\":[\"test_value\"],\"group_avatar_url\":\"test_value\",\"group_description\":\"test_value\",\"group_members\":[\"test_value\"],\"group_name\":\"test_value\",\"ttl_msec\":\"test_value\"}")
-    
-    
-
-    result = client.chat.create_conversation(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/group"
-  end
-  
-  
-  
-  def test_contract_accept_message_request
-    
-    mock_json = "{\"data\":{\"accepted\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-
-    result = client.chat.accept_message_request(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/message_requests/"
-  end
-  
-  
-  
-  def test_contract_send_typing_indicator
-    
-    mock_json = "{\"data\":{\"success\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-
-    result = client.chat.send_typing_indicator(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_delete_messages
-    
-    mock_json = "{\"data\":{\"deleted\":true}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"delete_message_action\":\"delete_for_all\",\"media_hash_keys\":[\"test_value\"],\"sequence_ids\":[\"test_value\"]}")
-    
-    
-
-    result = client.chat.delete_messages(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
-  end
-  
-  
-  
-  def test_contract_add_group_members
-    
-    mock_json = "{\"data\":{\"conversation_key_change_sequence_id\":\"test_value\",\"current_member_ids\":[\"test_value\"]}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"conversation_key_version\":\"test_value\",\"conversation_participant_keys\":[{\"encrypted_conversation_key\":\"test_value\",\"public_key_version\":\"test_value\",\"user_id\":\"1234567890\"}],\"encrypted_avatar_url\":\"test_value\",\"encrypted_description\":\"test_value\",\"encrypted_title\":\"test_value\",\"user_ids\":[\"test_value\"]}")
-    
-    
-
-    result = client.chat.add_group_members(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -1722,6 +1080,382 @@ class ChatContractsTest < Minitest::Test
   
   
   
+  def test_contract_update_conversation_message_ttl
+    
+    mock_json = "{\"data\":{\"updated\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"message_ttl_ms\":\"test_value\"}")
+    
+    
+
+    result = client.chat.update_conversation_message_ttl(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "PUT", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_get_group_invite
+    
+    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"expires_at\":\"test_value\",\"group_avatar_url\":\"test_value\",\"group_name\":\"test_value\",\"invite_url\":\"test_value\",\"join_state\":\"test_value\",\"member_count\":1,\"token\":\"test_value\",\"welcome_message\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    kwargs[:token] = "test_token"
+    
+    
+    
+
+    result = client.chat.get_group_invite(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_mute_conversation
+    
+    mock_json = "{\"data\":{\"muted\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
+    
+    
+
+    result = client.chat.mute_conversation(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_unarchive_conversation
+    
+    mock_json = "{\"data\":{\"archived\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
+    
+    
+
+    result = client.chat.unarchive_conversation(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_create_conversation
+    
+    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"conversation_key_change_sequence_id\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 201,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"base64_encoded_key_rotation\":\"test_value\",\"conversation_id\":\"test_value\",\"conversation_key_version\":\"test_value\",\"conversation_participant_keys\":[{\"encrypted_conversation_key\":\"test_value\",\"public_key_version\":\"test_value\",\"user_id\":\"1234567890\"}],\"group_admins\":[\"test_value\"],\"group_avatar_url\":\"test_value\",\"group_description\":\"test_value\",\"group_members\":[\"test_value\"],\"group_name\":\"test_value\",\"ttl_msec\":\"test_value\"}")
+    
+    
+
+    result = client.chat.create_conversation(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/group"
+  end
+  
+  
+  
+  def test_contract_update_group_admin_settings
+    
+    mock_json = "{\"data\":{\"updated\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"add_member\":true,\"block_screen_capture\":true,\"edit_group_info\":true,\"edit_message_ttl\":true,\"send_message\":true,\"start_call\":true}")
+    
+    
+
+    result = client.chat.update_group_admin_settings(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "PUT", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_update_conversation_screen_capture
+    
+    mock_json = "{\"data\":{\"blocking\":true,\"detection\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"blocking\":true,\"blocking_action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"detection\":true,\"detection_action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
+    
+    
+
+    result = client.chat.update_conversation_screen_capture(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "PUT", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_add_user_public_key
+    
+    mock_json = "{\"data\":{\"juicebox_config\":{},\"public_key_version\":\"test_value\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"public_key\":{\"identity_public_key_signature\":\"test_value\",\"public_key\":\"test_value\",\"public_key_fingerprint\":\"test_value\",\"registration_method\":\"test_value\",\"signing_public_key\":\"test_value\",\"signing_public_key_signature\":\"test_value\"}}")
+    
+    
+
+    result = client.chat.add_user_public_key(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/users/"
+  end
+  
+  
+  
+  def test_contract_archive_conversation
+    
+    mock_json = "{\"data\":{\"archived\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
+    
+    
+
+    result = client.chat.archive_conversation(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_unarchive_conversation_legacy
+    
+    mock_json = "{\"data\":{\"archived\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
+    
+    
+
+    result = client.chat.unarchive_conversation_legacy(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
   def test_contract_remove_group_members
     
     mock_json = "{\"data\":{\"removed\":true}}"
@@ -1748,6 +1482,272 @@ class ChatContractsTest < Minitest::Test
     
 
     result = client.chat.remove_group_members(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_approve_group_admin_request
+    
+    mock_json = "{\"data\":{\"approved\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    kwargs[:user_id] = "test_user_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
+    
+    
+
+    result = client.chat.approve_group_admin_request(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_add_group_admins
+    
+    mock_json = "{\"data\":{\"added\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"user_ids\":[\"test_value\"]}")
+    
+    
+
+    result = client.chat.add_group_admins(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_delete_conversation
+    
+    mock_json = "{\"data\":{\"deleted\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
+    
+    
+
+    result = client.chat.delete_conversation(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_delete_messages
+    
+    mock_json = "{\"data\":{\"deleted\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}],\"delete_message_action\":\"delete_for_all\",\"media_hash_keys\":[\"test_value\"],\"sequence_ids\":[\"test_value\"]}")
+    
+    
+
+    result = client.chat.delete_messages(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_get_conversation_events
+    
+    mock_json = "{\"data\":[{\"conversation_id\":\"test_value\",\"conversation_key_version\":\"test_value\",\"conversation_token\":\"test_value\",\"created_at\":\"2025-01-15T12:00:00.000Z\",\"encoded_event\":\"test_value\",\"id\":\"1234567890\",\"is_trusted\":true,\"message_event_signature\":{},\"previous_id\":\"test_value\",\"sender_id\":\"test_value\"}],\"meta\":{\"conversation_key_events\":[\"test_value\"],\"has_more\":true,\"result_count\":1}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+
+    result = client.chat.get_conversation_events(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_reject_group_admin_request
+    
+    mock_json = "{\"data\":{\"rejected\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    kwargs[:user_id] = "test_user_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"action_signatures\":[{\"encoded_message_event_detail\":\"test_value\",\"message_event_signature\":{},\"message_id\":\"test_value\",\"signature_payload\":\"test_value\"}]}")
+    
+    
+
+    result = client.chat.reject_group_admin_request(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/chat/conversations/"
+  end
+  
+  
+  
+  def test_contract_send_typing_indicator
+    
+    mock_json = "{\"data\":{\"success\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+
+    result = client.chat.send_typing_indicator(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     

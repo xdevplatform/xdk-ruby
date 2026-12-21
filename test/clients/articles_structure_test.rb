@@ -16,9 +16,9 @@ class ArticlesStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").articles
     
-    assert_respond_to sub, :article_create_draft
-    
     assert_respond_to sub, :article_publish
+    
+    assert_respond_to sub, :article_create_draft
     
   end
   

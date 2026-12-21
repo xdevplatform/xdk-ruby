@@ -13,21 +13,17 @@ module Xdk
 
     attr_reader :base_url, :bearer_token, :oauth2_auth, :auth, :http_client, :api_minor_version
     
-    attr_reader :compliance
-    
-    attr_reader :account
-    
-    attr_reader :media
-    
     attr_reader :chat
     
-    attr_reader :articles
+    attr_reader :bots
     
-    attr_reader :posts
+    attr_reader :users
     
-    attr_reader :general
+    attr_reader :calls
     
-    attr_reader :webhooks
+    attr_reader :community_notes
+    
+    attr_reader :lists
     
     attr_reader :account_activity
     
@@ -35,31 +31,35 @@ module Xdk
     
     attr_reader :trends
     
-    attr_reader :calls
+    attr_reader :general
     
-    attr_reader :direct_messages
+    attr_reader :posts
+    
+    attr_reader :webhooks
     
     attr_reader :usage
     
-    attr_reader :bots
+    attr_reader :account
     
     attr_reader :stream
     
-    attr_reader :communities
+    attr_reader :broadcasts
     
-    attr_reader :lists
-    
-    attr_reader :community_notes
+    attr_reader :direct_messages
     
     attr_reader :spaces
     
-    attr_reader :broadcasts
+    attr_reader :activity
+    
+    attr_reader :compliance
     
     attr_reader :connections
     
-    attr_reader :activity
+    attr_reader :communities
     
-    attr_reader :users
+    attr_reader :articles
+    
+    attr_reader :media
     
 
     def initialize(
@@ -114,21 +114,17 @@ module Xdk
       end
 
       
-      @compliance = Clients::ComplianceClient.new(self)
-      
-      @account = Clients::AccountClient.new(self)
-      
-      @media = Clients::MediaClient.new(self)
-      
       @chat = Clients::ChatClient.new(self)
       
-      @articles = Clients::ArticlesClient.new(self)
+      @bots = Clients::BotsClient.new(self)
       
-      @posts = Clients::PostsClient.new(self)
+      @users = Clients::UsersClient.new(self)
       
-      @general = Clients::GeneralClient.new(self)
+      @calls = Clients::CallsClient.new(self)
       
-      @webhooks = Clients::WebhooksClient.new(self)
+      @community_notes = Clients::CommunityNotesClient.new(self)
+      
+      @lists = Clients::ListsClient.new(self)
       
       @account_activity = Clients::AccountActivityClient.new(self)
       
@@ -136,31 +132,35 @@ module Xdk
       
       @trends = Clients::TrendsClient.new(self)
       
-      @calls = Clients::CallsClient.new(self)
+      @general = Clients::GeneralClient.new(self)
       
-      @direct_messages = Clients::DirectMessagesClient.new(self)
+      @posts = Clients::PostsClient.new(self)
+      
+      @webhooks = Clients::WebhooksClient.new(self)
       
       @usage = Clients::UsageClient.new(self)
       
-      @bots = Clients::BotsClient.new(self)
+      @account = Clients::AccountClient.new(self)
       
       @stream = Clients::StreamClient.new(self)
       
-      @communities = Clients::CommunitiesClient.new(self)
+      @broadcasts = Clients::BroadcastsClient.new(self)
       
-      @lists = Clients::ListsClient.new(self)
-      
-      @community_notes = Clients::CommunityNotesClient.new(self)
+      @direct_messages = Clients::DirectMessagesClient.new(self)
       
       @spaces = Clients::SpacesClient.new(self)
       
-      @broadcasts = Clients::BroadcastsClient.new(self)
+      @activity = Clients::ActivityClient.new(self)
+      
+      @compliance = Clients::ComplianceClient.new(self)
       
       @connections = Clients::ConnectionsClient.new(self)
       
-      @activity = Clients::ActivityClient.new(self)
+      @communities = Clients::CommunitiesClient.new(self)
       
-      @users = Clients::UsersClient.new(self)
+      @articles = Clients::ArticlesClient.new(self)
+      
+      @media = Clients::MediaClient.new(self)
       
     end
 

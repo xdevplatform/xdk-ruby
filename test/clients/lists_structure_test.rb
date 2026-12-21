@@ -20,19 +20,19 @@ class ListsStructureTest < Minitest::Test
     
     assert_respond_to sub, :get_posts
     
-    assert_respond_to sub, :get_by_id
-    
-    assert_respond_to sub, :update
-    
-    assert_respond_to sub, :delete
-    
-    assert_respond_to sub, :get_followers
-    
     assert_respond_to sub, :create
     
     assert_respond_to sub, :get_members
     
     assert_respond_to sub, :add_member
+    
+    assert_respond_to sub, :get_followers
+    
+    assert_respond_to sub, :get_by_id
+    
+    assert_respond_to sub, :update
+    
+    assert_respond_to sub, :delete
     
   end
   

@@ -13,6 +13,84 @@ module Xdk
         @client = client
       end
 
+      # Link a Call Calendar
+      def link_call_calendar(body:)
+        path = +"/2/calls/calendar/link"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Create a Call
+      def create_call(body:)
+        path = +"/2/calls"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Leave a Call
+      def leave_call(id:, body:)
+        path = +"/2/calls/{id}/leave"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Join a Call
+      def join_call(id:, body:)
+        path = +"/2/calls/{id}/join"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
       # Get a Scheduled Call
       def get_scheduled_call(id:, scheduled_call_fields: nil, expansions: nil, call_fields: nil, user_fields: nil)
         path = +"/2/calls/scheduled/{id}"
@@ -90,69 +168,10 @@ module Xdk
         )
       end
 
-      # Leave a Call
-      def leave_call(id:, body:)
-        path = +"/2/calls/{id}/leave"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
       # Respond to a Scheduled Call
       def respond_to_scheduled_call(id:, body:)
         path = +"/2/calls/scheduled/{id}/rsvp"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Join a Call
-      def join_call(id:, body:)
-        path = +"/2/calls/{id}/join"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Create a Call
-      def create_call(body:)
-        path = +"/2/calls"
 
         query = {}
 
@@ -218,25 +237,6 @@ module Xdk
           method: "POST",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
-      end
-
-      # Link a Call Calendar
-      def link_call_calendar(body:)
-        path = +"/2/calls/calendar/link"
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken"],
           query: query,
           headers: headers,
           body: body,

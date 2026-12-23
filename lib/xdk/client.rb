@@ -15,51 +15,51 @@ module Xdk
     
     attr_reader :chat
     
-    attr_reader :bots
-    
-    attr_reader :users
-    
-    attr_reader :calls
-    
-    attr_reader :community_notes
+    attr_reader :account_activity
     
     attr_reader :lists
     
-    attr_reader :account_activity
-    
-    attr_reader :news
-    
-    attr_reader :trends
-    
-    attr_reader :general
-    
-    attr_reader :posts
-    
-    attr_reader :webhooks
-    
-    attr_reader :usage
-    
-    attr_reader :account
+    attr_reader :activity
     
     attr_reader :stream
     
-    attr_reader :broadcasts
+    attr_reader :usage
+    
+    attr_reader :webhooks
+    
+    attr_reader :trends
     
     attr_reader :direct_messages
-    
-    attr_reader :spaces
-    
-    attr_reader :activity
-    
-    attr_reader :compliance
-    
-    attr_reader :connections
-    
-    attr_reader :communities
     
     attr_reader :articles
     
     attr_reader :media
+    
+    attr_reader :general
+    
+    attr_reader :community_notes
+    
+    attr_reader :bots
+    
+    attr_reader :users
+    
+    attr_reader :broadcasts
+    
+    attr_reader :calls
+    
+    attr_reader :posts
+    
+    attr_reader :news
+    
+    attr_reader :account
+    
+    attr_reader :compliance
+    
+    attr_reader :communities
+    
+    attr_reader :connections
+    
+    attr_reader :spaces
     
 
     def initialize(
@@ -116,51 +116,51 @@ module Xdk
       
       @chat = Clients::ChatClient.new(self)
       
-      @bots = Clients::BotsClient.new(self)
-      
-      @users = Clients::UsersClient.new(self)
-      
-      @calls = Clients::CallsClient.new(self)
-      
-      @community_notes = Clients::CommunityNotesClient.new(self)
+      @account_activity = Clients::AccountActivityClient.new(self)
       
       @lists = Clients::ListsClient.new(self)
       
-      @account_activity = Clients::AccountActivityClient.new(self)
-      
-      @news = Clients::NewsClient.new(self)
-      
-      @trends = Clients::TrendsClient.new(self)
-      
-      @general = Clients::GeneralClient.new(self)
-      
-      @posts = Clients::PostsClient.new(self)
-      
-      @webhooks = Clients::WebhooksClient.new(self)
-      
-      @usage = Clients::UsageClient.new(self)
-      
-      @account = Clients::AccountClient.new(self)
+      @activity = Clients::ActivityClient.new(self)
       
       @stream = Clients::StreamClient.new(self)
       
-      @broadcasts = Clients::BroadcastsClient.new(self)
+      @usage = Clients::UsageClient.new(self)
+      
+      @webhooks = Clients::WebhooksClient.new(self)
+      
+      @trends = Clients::TrendsClient.new(self)
       
       @direct_messages = Clients::DirectMessagesClient.new(self)
-      
-      @spaces = Clients::SpacesClient.new(self)
-      
-      @activity = Clients::ActivityClient.new(self)
-      
-      @compliance = Clients::ComplianceClient.new(self)
-      
-      @connections = Clients::ConnectionsClient.new(self)
-      
-      @communities = Clients::CommunitiesClient.new(self)
       
       @articles = Clients::ArticlesClient.new(self)
       
       @media = Clients::MediaClient.new(self)
+      
+      @general = Clients::GeneralClient.new(self)
+      
+      @community_notes = Clients::CommunityNotesClient.new(self)
+      
+      @bots = Clients::BotsClient.new(self)
+      
+      @users = Clients::UsersClient.new(self)
+      
+      @broadcasts = Clients::BroadcastsClient.new(self)
+      
+      @calls = Clients::CallsClient.new(self)
+      
+      @posts = Clients::PostsClient.new(self)
+      
+      @news = Clients::NewsClient.new(self)
+      
+      @account = Clients::AccountClient.new(self)
+      
+      @compliance = Clients::ComplianceClient.new(self)
+      
+      @communities = Clients::CommunitiesClient.new(self)
+      
+      @connections = Clients::ConnectionsClient.new(self)
+      
+      @spaces = Clients::SpacesClient.new(self)
       
     end
 

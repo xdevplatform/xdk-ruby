@@ -8,40 +8,6 @@ require_relative "../test_helper"
 class CommunityNotesContractsTest < Minitest::Test
   
   
-  def test_contract_search_written
-    
-    mock_json = "{\"data\":[{\"id\":\"1234567890\",\"info\":{\"text\":\"Hello from XDK!\"},\"scoring_status\":{},\"status\":\"test_value\",\"test_result\":{}}],\"meta\":{\"result_count\":1}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 200,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    kwargs[:test_mode] = true
-    
-    
-    
-
-    result = client.community_notes.search_written(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/notes/search/notes_written"
-  end
-  
-  
-  
   def test_contract_delete
     
     mock_json = "{\"data\":{\"deleted\":true}}"
@@ -76,9 +42,9 @@ class CommunityNotesContractsTest < Minitest::Test
   
   
   
-  def test_contract_get_quota
+  def test_contract_evaluate
     
-    mock_json = "{\"data\":{\"can_write_notes\":true,\"daily_writing_limit\":1,\"notes_written_in_past_24_hours\":1,\"remaining_quota\":1}}"
+    mock_json = "{\"data\":{\"claim_opinion_score\":1.5}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -92,26 +58,30 @@ class CommunityNotesContractsTest < Minitest::Test
     kwargs = {}
     
     
+    
+    kwargs[:body] = JSON.parse("{\"note_text\":\"test_value\",\"post_id\":\"test_value\"}")
+    
+    
 
-    result = client.community_notes.get_quota(**kwargs)
+    result = client.community_notes.evaluate(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/notes/quota"
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/notes/evaluate"
   end
   
   
   
-  def test_contract_create
+  def test_contract_search_written
     
-    mock_json = "{\"data\":{\"id\":\"1234567890\"}}"
+    mock_json = "{\"data\":[{\"id\":\"1234567890\",\"info\":{\"text\":\"Hello from XDK!\"},\"scoring_status\":{},\"status\":\"test_value\",\"test_result\":{}}],\"meta\":{\"result_count\":1}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
-        status: 201,
+        status: 200,
         headers: { "content-type" => "application/json" },
         body: mock_json
       )
@@ -122,20 +92,20 @@ class CommunityNotesContractsTest < Minitest::Test
     kwargs = {}
     
     
+    kwargs[:test_mode] = true
     
-    kwargs[:body] = JSON.parse("{\"info\":{\"classification\":\"misinformed_or_potentially_misleading\",\"is_media_note\":true,\"misleading_tags\":[\"disputed_claim_as_fact\"],\"text\":\"Hello from XDK!\",\"trustworthy_sources\":true},\"post_id\":\"test_value\",\"test_mode\":true}")
     
     
 
-    result = client.community_notes.create(**kwargs)
+    result = client.community_notes.search_written(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/notes"
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/notes/search/notes_written"
   end
   
   
@@ -174,9 +144,43 @@ class CommunityNotesContractsTest < Minitest::Test
   
   
   
-  def test_contract_evaluate
+  def test_contract_create
     
-    mock_json = "{\"data\":{\"claim_opinion_score\":1.5}}"
+    mock_json = "{\"data\":{\"id\":\"1234567890\"}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 201,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"info\":{\"classification\":\"misinformed_or_potentially_misleading\",\"is_media_note\":true,\"misleading_tags\":[\"disputed_claim_as_fact\"],\"text\":\"Hello from XDK!\",\"trustworthy_sources\":true},\"post_id\":\"test_value\",\"test_mode\":true}")
+    
+    
+
+    result = client.community_notes.create(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/notes"
+  end
+  
+  
+  
+  def test_contract_get_quota
+    
+    mock_json = "{\"data\":{\"can_write_notes\":true,\"daily_writing_limit\":1,\"notes_written_in_past_24_hours\":1,\"remaining_quota\":1}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -190,20 +194,16 @@ class CommunityNotesContractsTest < Minitest::Test
     kwargs = {}
     
     
-    
-    kwargs[:body] = JSON.parse("{\"note_text\":\"test_value\",\"post_id\":\"test_value\"}")
-    
-    
 
-    result = client.community_notes.evaluate(**kwargs)
+    result = client.community_notes.get_quota(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/notes/evaluate"
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/notes/quota"
   end
   
   

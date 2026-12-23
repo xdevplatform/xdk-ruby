@@ -18,13 +18,23 @@ module DRb
   # config option.  If the :SSLContext config option is specified, it's
   # used as-is and the other :SSL* config options are ignored.  This is
   # useful to use features that aren't covered by the :SSL* config
-  # options:
+  # options such as multiple certificates and key exchange groups:
   #
   #   require 'drb/ssl'
   #   ctx = OpenSSL::SSL::SSLContext.new
   #   ctx.add_certificate(cert, key)
   #   ctx.groups = "X25519MLKEM768:X25519"
   #   DRb.start_service('drbssl://localhost:0', front, SSLContext: ctx)
+  #
+  # You can use SSL with post-quantum cryptography (PQC) support with
+  # both of the :SSL* config options and the :SSLContext config option.
+  # If both sides use OpenSSL 3.5 or later, a hybrid PQC key exchange such
+  # as X25519MLKEM768 is used by default.  You can use a PQC certificate
+  # such as ML-DSA by the :SSLCertificate and :SSLPrivateKey config
+  # options.  If you want to use multiple certificates such as ML-DSA and
+  # RSA or specify key exchange groups, use the :SSLContext config
+  # option.  See the OpenSSL module documentation for how to configure the
+  # OpenSSL::SSL::SSLContext object for PQC.
   class DRbSSLSocket < DRbTCPSocket
 
     # BasicSSLConfig uses the given OpenSSL::SSL::SSLContext as-is for
@@ -82,6 +92,9 @@ module DRb
     # DRbSSLSocket.open and DRbSSLSocket.open_server
     #
     # See DRb::DRbSSLSocket::SSLConfig.new for more details
+    #
+    # Note that the generated RSA key does not support post-quantum
+    # cryptography (PQC).
     class SSLConfig < BasicSSLConfig
 
       # Default values for a SSLConfig instance.
@@ -209,6 +222,10 @@ module DRb
       # Ensures that :SSLCertificate and :SSLPrivateKey have been provided
       # or that a new certificate is generated with the other parameters
       # provided.
+      #
+      # Note that this method generates a classical RSA key, which does not
+      # support post-quantum cryptography (PQC).  See DRb::DRbSSLSocket for
+      # a PQC-supported alternative.
       def setup_certificate
         if @cert && @pkey
           return
@@ -303,10 +320,15 @@ module DRb
     def self.open(uri, config)
       host, port, = parse_uri(uri)
       soc = TCPSocket.open(host, port)
-      ssl_conf = ensure_ssl_config(config)
-      ssl_conf.setup_ssl_context
-      ssl = ssl_conf.connect(soc)
-      self.new(uri, ssl, ssl_conf, true)
+      begin
+        ssl_conf = ensure_ssl_config(config)
+        ssl_conf.setup_ssl_context
+        ssl = ssl_conf.connect(soc)
+        self.new(uri, ssl, ssl_conf, true)
+      rescue Exception
+        soc.close
+        raise
+      end
     end
 
     # Returns a DRb::DRbSSLSocket instance as a server-side connection, with
@@ -331,10 +353,15 @@ module DRb
       port = soc.addr[1] if port == 0
       @uri = "drbssl://#{host}:#{port}"
 
-      ssl_conf = ensure_ssl_config(config)
-      ssl_conf.setup_certificate
-      ssl_conf.setup_ssl_context
-      self.new(@uri, soc, ssl_conf, false)
+      begin
+        ssl_conf = ensure_ssl_config(config)
+        ssl_conf.setup_certificate
+        ssl_conf.setup_ssl_context
+        self.new(@uri, soc, ssl_conf, false)
+      rescue Exception
+        soc.close
+        raise
+      end
     end
 
     # This is a convenience method to parse +uri+ and separate out any

@@ -13,11 +13,57 @@ module Xdk
         @client = client
       end
 
-      # Remove List Member
-      def remove_member_by_user_id(id:, user_id:)
-        path = +"/2/lists/{id}/members/{user_id}"
+      # Get List by ID
+      def get_by_id(id:, list_fields: nil, expansions: nil, user_fields: nil)
+        path = +"/2/lists/{id}"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-        path.gsub!("{user_id}", URI.encode_www_form_component(user_id.to_s))
+
+        query = {}
+        unless list_fields.nil?
+          query["list.fields"] = list_fields.is_a?(Array) ? list_fields.map(&:to_s).join(",") : list_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+
+        headers = {}
+        @client.execute_request(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          binary_response: false
+        )
+      end
+
+      # Update List
+      def update(id:, body:)
+        path = +"/2/lists/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "PUT",
+          path: path,
+          schemes: ["OAuth2UserToken", "UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Delete List
+      def delete(id:)
+        path = +"/2/lists/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
 
@@ -30,6 +76,38 @@ module Xdk
           headers: headers,
           binary_response: false
         )
+      end
+
+      # Get List Followers
+      def get_followers(id:, max_results: nil, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
+        path = +"/2/lists/{id}/followers"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+
+        query = {}
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless post_fields.nil?
+          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
+        end
+
+        headers = {}
+        enum = @client.execute_paginated(
+          method: "GET",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
+          pagination_param: "pagination_token",
+          initial_token: pagination_token,
+          base_query: query,
+          headers: headers
+        )
+        block ? enum.each(&block) : enum
       end
 
       # Get List Posts
@@ -71,26 +149,6 @@ module Xdk
           headers: headers
         )
         block ? enum.each(&block) : enum
-      end
-
-      # Create List
-      def create(body:, idempotency_key: nil)
-        path = +"/2/lists"
-
-        query = {}
-
-        headers = {}
-        headers["Idempotency-Key"] = idempotency_key.to_s unless idempotency_key.nil?
-        @client.execute_request(
-          method: "POST",
-          path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          body: body,
-          binary_request: false,
-          binary_response: false
-        )
       end
 
       # Get List Members
@@ -145,75 +203,16 @@ module Xdk
         )
       end
 
-      # Get List Followers
-      def get_followers(id:, max_results: nil, pagination_token: nil, user_fields: nil, expansions: nil, post_fields: nil, &block)
-        path = +"/2/lists/{id}/followers"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+      # Create List
+      def create(body:, idempotency_key: nil)
+        path = +"/2/lists"
 
         query = {}
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless post_fields.nil?
-          query["post.fields"] = post_fields.is_a?(Array) ? post_fields.map(&:to_s).join(",") : post_fields.to_s
-        end
 
         headers = {}
-        enum = @client.execute_paginated(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          pagination_param: "pagination_token",
-          initial_token: pagination_token,
-          base_query: query,
-          headers: headers
-        )
-        block ? enum.each(&block) : enum
-      end
-
-      # Get List by ID
-      def get_by_id(id:, list_fields: nil, expansions: nil, user_fields: nil)
-        path = +"/2/lists/{id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-        unless list_fields.nil?
-          query["list.fields"] = list_fields.is_a?(Array) ? list_fields.map(&:to_s).join(",") : list_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
-
-        headers = {}
+        headers["Idempotency-Key"] = idempotency_key.to_s unless idempotency_key.nil?
         @client.execute_request(
-          method: "GET",
-          path: path,
-          schemes: ["BearerToken", "OAuth2UserToken", "UserToken"],
-          query: query,
-          headers: headers,
-          binary_response: false
-        )
-      end
-
-      # Update List
-      def update(id:, body:)
-        path = +"/2/lists/{id}"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
-
-        query = {}
-
-        headers = {}
-        @client.execute_request(
-          method: "PUT",
+          method: "POST",
           path: path,
           schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
@@ -224,10 +223,11 @@ module Xdk
         )
       end
 
-      # Delete List
-      def delete(id:)
-        path = +"/2/lists/{id}"
+      # Remove List Member
+      def remove_member_by_user_id(id:, user_id:)
+        path = +"/2/lists/{id}/members/{user_id}"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+        path.gsub!("{user_id}", URI.encode_www_form_component(user_id.to_s))
 
         query = {}
 

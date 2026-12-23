@@ -16,13 +16,13 @@ class CallsStructureTest < Minitest::Test
   def test_all_expected_methods_exist
     sub = Xdk::Client.new(bearer_token: "test-token").calls
     
-    assert_respond_to sub, :link_call_calendar
+    assert_respond_to sub, :get_call
     
     assert_respond_to sub, :create_call
     
-    assert_respond_to sub, :leave_call
+    assert_respond_to sub, :list_scheduled
     
-    assert_respond_to sub, :join_call
+    assert_respond_to sub, :schedule_call
     
     assert_respond_to sub, :get_scheduled_call
     
@@ -32,11 +32,15 @@ class CallsStructureTest < Minitest::Test
     
     assert_respond_to sub, :respond_to_scheduled_call
     
-    assert_respond_to sub, :list_scheduled
+    assert_respond_to sub, :list_call_calendars
     
-    assert_respond_to sub, :schedule_call
+    assert_respond_to sub, :join_call
     
-    assert_respond_to sub, :get_call
+    assert_respond_to sub, :leave_call
+    
+    assert_respond_to sub, :link_call_calendar
+    
+    assert_respond_to sub, :unlink_call_calendar
     
   end
   

@@ -8,9 +8,9 @@ require_relative "../test_helper"
 class CallsContractsTest < Minitest::Test
   
   
-  def test_contract_link_call_calendar
+  def test_contract_get_call
     
-    mock_json = "{\"data\":{\"account_email\":\"test_value\",\"link_id\":\"test_value\",\"linked_at\":\"2025-01-15T12:00:00.000Z\",\"provider\":\"test_value\",\"read_only\":true,\"source\":\"test_value\",\"status\":\"test_value\"}}"
+    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"created_at\":\"test_value\",\"host_id\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"join_url\":\"test_value\",\"participant_count\":1,\"title\":\"test_value\",\"viewer_may_join\":true},\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -24,20 +24,20 @@ class CallsContractsTest < Minitest::Test
     kwargs = {}
     
     
+    kwargs[:id] = "test_id"
     
-    kwargs[:body] = JSON.parse("{\"provider\":\"google\"}")
     
     
 
-    result = client.calls.link_call_calendar(**kwargs)
+    result = client.calls.get_call(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/calls/calendar/link"
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/calls/"
   end
   
   
@@ -76,9 +76,9 @@ class CallsContractsTest < Minitest::Test
   
   
   
-  def test_contract_leave_call
+  def test_contract_list_scheduled
     
-    mock_json = "{\"data\":{\"left\":true}}"
+    mock_json = "{\"data\":[{\"calendar\":\"test_value\",\"call_id\":\"test_value\",\"description\":\"test_value\",\"end_time\":\"test_value\",\"id\":\"1234567890\",\"invitees\":[{\"id\":\"1234567890\",\"response\":\"test_value\"}],\"join_url\":\"test_value\",\"occurrence_start_time\":\"test_value\",\"organizer_id\":\"test_value\",\"recurrence\":\"test_value\",\"start_time\":\"test_value\",\"status\":\"test_value\",\"time_zone\":\"test_value\",\"title\":\"test_value\"}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"result_count\":1}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -92,34 +92,26 @@ class CallsContractsTest < Minitest::Test
     kwargs = {}
     
     
-    kwargs[:id] = "test_id"
-    
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"session_id\":\"test_value\"}")
-    
-    
 
-    result = client.calls.leave_call(**kwargs)
+    result = client.calls.list_scheduled(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/calls/"
+    assert_equal "GET", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/calls/scheduled"
   end
   
   
   
-  def test_contract_join_call
+  def test_contract_schedule_call
     
-    mock_json = "{\"data\":{\"admission\":\"test_value\",\"call\":{\"conversation_id\":\"test_value\",\"created_at\":\"test_value\",\"host_id\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"join_url\":\"test_value\",\"participant_count\":1,\"title\":\"test_value\",\"viewer_may_join\":true},\"expires_at\":\"test_value\",\"media_token\":\"test_value\",\"media_type\":\"test_value\",\"media_url\":\"test_value\",\"session_id\":\"test_value\"}}"
+    mock_json = "{\"data\":{\"calendar\":\"test_value\",\"call_id\":\"test_value\",\"description\":\"test_value\",\"end_time\":\"test_value\",\"id\":\"1234567890\",\"invitees\":[{\"id\":\"1234567890\"}],\"join_url\":\"test_value\",\"occurrence_start_time\":\"test_value\",\"organizer_id\":\"test_value\",\"recurrence\":\"test_value\",\"start_time\":\"test_value\",\"status\":\"test_value\",\"time_zone\":\"test_value\",\"title\":\"test_value\"}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
-        status: 200,
+        status: 201,
         headers: { "content-type" => "application/json" },
         body: mock_json
       )
@@ -130,16 +122,12 @@ class CallsContractsTest < Minitest::Test
     kwargs = {}
     
     
-    kwargs[:id] = "test_id"
     
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"guest\":{\"avatar_url\":\"test_value\",\"display_name\":\"test_value\"},\"media\":{\"audio\":{\"encoding\":\"pcm16\",\"sample_rate\":1,\"streams\":\"mixed\"},\"camera_downlink\":{\"encoding\":\"h264\"},\"screen_share\":{\"encoding\":\"h264\"},\"type\":\"websocket\",\"video\":{\"encoding\":\"h264\"}}}")
+    kwargs[:body] = JSON.parse("{\"description\":\"test_value\",\"duration_minutes\":1,\"invitee_ids\":[\"test_value\"],\"notify_invitees\":true,\"recurrence\":\"test_value\",\"start_time\":\"test_value\",\"time_zone\":\"test_value\",\"title\":\"test_value\"}")
     
     
 
-    result = client.calls.join_call(**kwargs)
+    result = client.calls.schedule_call(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -147,7 +135,7 @@ class CallsContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/calls/"
+    assert_includes adapter.requests.first[:url], "/2/calls/scheduled"
   end
   
   
@@ -296,9 +284,9 @@ class CallsContractsTest < Minitest::Test
   
   
   
-  def test_contract_list_scheduled
+  def test_contract_list_call_calendars
     
-    mock_json = "{\"data\":[{\"calendar\":\"test_value\",\"call_id\":\"test_value\",\"description\":\"test_value\",\"end_time\":\"test_value\",\"id\":\"1234567890\",\"invitees\":[{\"id\":\"1234567890\",\"response\":\"test_value\"}],\"join_url\":\"test_value\",\"occurrence_start_time\":\"test_value\",\"organizer_id\":\"test_value\",\"recurrence\":\"test_value\",\"start_time\":\"test_value\",\"status\":\"test_value\",\"time_zone\":\"test_value\",\"title\":\"test_value\"}],\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]},\"meta\":{\"result_count\":1}}"
+    mock_json = "{\"data\":[{\"account_email\":\"test_value\",\"exclude_from_busy\":true,\"link_id\":\"test_value\",\"linked_at\":\"2025-01-15T12:00:00.000Z\",\"provider\":\"test_value\",\"read_only\":true,\"source\":\"test_value\",\"status\":\"test_value\",\"write_target\":true}],\"meta\":{\"result_count\":1}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -313,7 +301,7 @@ class CallsContractsTest < Minitest::Test
     
     
 
-    result = client.calls.list_scheduled(**kwargs)
+    result = client.calls.list_call_calendars(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
@@ -321,48 +309,14 @@ class CallsContractsTest < Minitest::Test
     
     assert_equal 1, adapter.requests.length
     assert_equal "GET", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/calls/scheduled"
+    assert_includes adapter.requests.first[:url], "/2/calls/calendar/links"
   end
   
   
   
-  def test_contract_schedule_call
+  def test_contract_join_call
     
-    mock_json = "{\"data\":{\"calendar\":\"test_value\",\"call_id\":\"test_value\",\"description\":\"test_value\",\"end_time\":\"test_value\",\"id\":\"1234567890\",\"invitees\":[{\"id\":\"1234567890\"}],\"join_url\":\"test_value\",\"occurrence_start_time\":\"test_value\",\"organizer_id\":\"test_value\",\"recurrence\":\"test_value\",\"start_time\":\"test_value\",\"status\":\"test_value\",\"time_zone\":\"test_value\",\"title\":\"test_value\"}}"
-    adapter = MockHttpAdapter.new do
-      Xdk::HttpResponse.new(
-        status: 201,
-        headers: { "content-type" => "application/json" },
-        body: mock_json
-      )
-    end
-    
-
-    client = build_test_client(adapter)
-    kwargs = {}
-    
-    
-    
-    kwargs[:body] = JSON.parse("{\"description\":\"test_value\",\"duration_minutes\":1,\"invitee_ids\":[\"test_value\"],\"notify_invitees\":true,\"recurrence\":\"test_value\",\"start_time\":\"test_value\",\"time_zone\":\"test_value\",\"title\":\"test_value\"}")
-    
-    
-
-    result = client.calls.schedule_call(**kwargs)
-    result = result.first if result.is_a?(Enumerator)
-
-    
-    refute_nil result
-    
-    assert_equal 1, adapter.requests.length
-    assert_equal "POST", adapter.requests.first[:method]
-    assert_includes adapter.requests.first[:url], "/2/calls/scheduled"
-  end
-  
-  
-  
-  def test_contract_get_call
-    
-    mock_json = "{\"data\":{\"conversation_id\":\"test_value\",\"created_at\":\"test_value\",\"host_id\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"join_url\":\"test_value\",\"participant_count\":1,\"title\":\"test_value\",\"viewer_may_join\":true},\"includes\":{\"calls\":[{\"id\":\"1234567890\"}],\"media\":[{}],\"places\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"polls\":[{\"id\":\"1234567890\"}],\"posts\":[{\"id\":\"1234567890\",\"text\":\"Hello from XDK!\",\"username\":\"XDevelopers\"}],\"topics\":[{\"id\":\"1234567890\",\"name\":\"test_value\"}],\"users\":[{\"id\":\"1234567890\",\"name\":\"test_value\",\"username\":\"XDevelopers\"}]}}"
+    mock_json = "{\"data\":{\"admission\":\"test_value\",\"call\":{\"conversation_id\":\"test_value\",\"created_at\":\"test_value\",\"host_id\":\"test_value\",\"id\":\"1234567890\",\"join_policy\":\"test_value\",\"join_url\":\"test_value\",\"participant_count\":1,\"title\":\"test_value\",\"viewer_may_join\":true},\"expires_at\":\"test_value\",\"media_token\":\"test_value\",\"media_type\":\"test_value\",\"media_url\":\"test_value\",\"session_id\":\"test_value\"}}"
     adapter = MockHttpAdapter.new do
       Xdk::HttpResponse.new(
         status: 200,
@@ -380,16 +334,126 @@ class CallsContractsTest < Minitest::Test
     
     
     
+    
+    kwargs[:body] = JSON.parse("{\"guest\":{\"avatar_url\":\"test_value\",\"display_name\":\"test_value\"},\"media\":{\"audio\":{\"encoding\":\"pcm16\",\"sample_rate\":1,\"streams\":\"mixed\"},\"camera_downlink\":{\"encoding\":\"h264\"},\"screen_share\":{\"encoding\":\"h264\"},\"type\":\"websocket\",\"video\":{\"encoding\":\"h264\"}}}")
+    
+    
 
-    result = client.calls.get_call(**kwargs)
+    result = client.calls.join_call(**kwargs)
     result = result.first if result.is_a?(Enumerator)
 
     
     refute_nil result
     
     assert_equal 1, adapter.requests.length
-    assert_equal "GET", adapter.requests.first[:method]
+    assert_equal "POST", adapter.requests.first[:method]
     assert_includes adapter.requests.first[:url], "/2/calls/"
+  end
+  
+  
+  
+  def test_contract_leave_call
+    
+    mock_json = "{\"data\":{\"left\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:id] = "test_id"
+    
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"session_id\":\"test_value\"}")
+    
+    
+
+    result = client.calls.leave_call(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/calls/"
+  end
+  
+  
+  
+  def test_contract_link_call_calendar
+    
+    mock_json = "{\"data\":{\"account_email\":\"test_value\",\"exclude_from_busy\":true,\"link_id\":\"test_value\",\"linked_at\":\"2025-01-15T12:00:00.000Z\",\"provider\":\"test_value\",\"read_only\":true,\"source\":\"test_value\",\"status\":\"test_value\",\"write_target\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    
+    kwargs[:body] = JSON.parse("{\"provider\":\"google\"}")
+    
+    
+
+    result = client.calls.link_call_calendar(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "POST", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/calls/calendar/link"
+  end
+  
+  
+  
+  def test_contract_unlink_call_calendar
+    
+    mock_json = "{\"data\":{\"unlinked\":true}}"
+    adapter = MockHttpAdapter.new do
+      Xdk::HttpResponse.new(
+        status: 200,
+        headers: { "content-type" => "application/json" },
+        body: mock_json
+      )
+    end
+    
+
+    client = build_test_client(adapter)
+    kwargs = {}
+    
+    
+    kwargs[:provider] = "test_provider"
+    
+    
+    
+
+    result = client.calls.unlink_call_calendar(**kwargs)
+    result = result.first if result.is_a?(Enumerator)
+
+    
+    refute_nil result
+    
+    assert_equal 1, adapter.requests.length
+    assert_equal "DELETE", adapter.requests.first[:method]
+    assert_includes adapter.requests.first[:url], "/2/calls/calendar/link"
   end
   
   

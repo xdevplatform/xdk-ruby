@@ -13,21 +13,29 @@ module Xdk
         @client = client
       end
 
-      # Link a Call Calendar
-      def link_call_calendar(body:)
-        path = +"/2/calls/calendar/link"
+      # Get a Call
+      def get_call(id:, call_fields: nil, expansions: nil, user_fields: nil)
+        path = +"/2/calls/{id}"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
+        unless call_fields.nil?
+          query["call.fields"] = call_fields.is_a?(Array) ? call_fields.map(&:to_s).join(",") : call_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
 
         headers = {}
         @client.execute_request(
-          method: "POST",
+          method: "GET",
           path: path,
-          schemes: ["OAuth2UserToken"],
+          schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
-          body: body,
-          binary_request: false,
           binary_response: false
         )
       end
@@ -51,30 +59,47 @@ module Xdk
         )
       end
 
-      # Leave a Call
-      def leave_call(id:, body:)
-        path = +"/2/calls/{id}/leave"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+      # List Scheduled Calls
+      def list_scheduled(start_time: nil, end_time: nil, max_results: nil, scheduled_call_fields: nil, expansions: nil, call_fields: nil, user_fields: nil)
+        path = +"/2/calls/scheduled"
 
         query = {}
+        unless start_time.nil?
+          query["start_time"] = start_time.to_s
+        end
+        unless end_time.nil?
+          query["end_time"] = end_time.to_s
+        end
+        unless max_results.nil?
+          query["max_results"] = max_results.to_s
+        end
+        unless scheduled_call_fields.nil?
+          query["scheduled_call.fields"] = scheduled_call_fields.is_a?(Array) ? scheduled_call_fields.map(&:to_s).join(",") : scheduled_call_fields.to_s
+        end
+        unless expansions.nil?
+          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
+        end
+        unless call_fields.nil?
+          query["call.fields"] = call_fields.is_a?(Array) ? call_fields.map(&:to_s).join(",") : call_fields.to_s
+        end
+        unless user_fields.nil?
+          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        end
 
         headers = {}
         @client.execute_request(
-          method: "POST",
+          method: "GET",
           path: path,
-          schemes: ["BearerToken", "OAuth2UserToken"],
+          schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
-          body: body,
-          binary_request: false,
           binary_response: false
         )
       end
 
-      # Join a Call
-      def join_call(id:, body:)
-        path = +"/2/calls/{id}/join"
-        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
+      # Schedule a Call
+      def schedule_call(body:)
+        path = +"/2/calls/scheduled"
 
         query = {}
 
@@ -82,7 +107,7 @@ module Xdk
         @client.execute_request(
           method: "POST",
           path: path,
-          schemes: ["BearerToken", "OAuth2UserToken"],
+          schemes: ["OAuth2UserToken", "UserToken"],
           query: query,
           headers: headers,
           body: body,
@@ -188,47 +213,27 @@ module Xdk
         )
       end
 
-      # List Scheduled Calls
-      def list_scheduled(start_time: nil, end_time: nil, max_results: nil, scheduled_call_fields: nil, expansions: nil, call_fields: nil, user_fields: nil)
-        path = +"/2/calls/scheduled"
+      # List Call Calendars
+      def list_call_calendars()
+        path = +"/2/calls/calendar/links"
 
         query = {}
-        unless start_time.nil?
-          query["start_time"] = start_time.to_s
-        end
-        unless end_time.nil?
-          query["end_time"] = end_time.to_s
-        end
-        unless max_results.nil?
-          query["max_results"] = max_results.to_s
-        end
-        unless scheduled_call_fields.nil?
-          query["scheduled_call.fields"] = scheduled_call_fields.is_a?(Array) ? scheduled_call_fields.map(&:to_s).join(",") : scheduled_call_fields.to_s
-        end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless call_fields.nil?
-          query["call.fields"] = call_fields.is_a?(Array) ? call_fields.map(&:to_s).join(",") : call_fields.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
-        end
 
         headers = {}
         @client.execute_request(
           method: "GET",
           path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
+          schemes: ["OAuth2UserToken"],
           query: query,
           headers: headers,
           binary_response: false
         )
       end
 
-      # Schedule a Call
-      def schedule_call(body:)
-        path = +"/2/calls/scheduled"
+      # Join a Call
+      def join_call(id:, body:)
+        path = +"/2/calls/{id}/join"
+        path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
 
@@ -236,7 +241,7 @@ module Xdk
         @client.execute_request(
           method: "POST",
           path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
+          schemes: ["BearerToken", "OAuth2UserToken"],
           query: query,
           headers: headers,
           body: body,
@@ -245,27 +250,62 @@ module Xdk
         )
       end
 
-      # Get a Call
-      def get_call(id:, call_fields: nil, expansions: nil, user_fields: nil)
-        path = +"/2/calls/{id}"
+      # Leave a Call
+      def leave_call(id:, body:)
+        path = +"/2/calls/{id}/leave"
         path.gsub!("{id}", URI.encode_www_form_component(id.to_s))
 
         query = {}
-        unless call_fields.nil?
-          query["call.fields"] = call_fields.is_a?(Array) ? call_fields.map(&:to_s).join(",") : call_fields.to_s
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["BearerToken", "OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Link a Call Calendar
+      def link_call_calendar(body:)
+        path = +"/2/calls/calendar/link"
+
+        query = {}
+
+        headers = {}
+        @client.execute_request(
+          method: "POST",
+          path: path,
+          schemes: ["OAuth2UserToken"],
+          query: query,
+          headers: headers,
+          body: body,
+          binary_request: false,
+          binary_response: false
+        )
+      end
+
+      # Unlink a Call Calendar
+      def unlink_call_calendar(provider:, link_id: nil)
+        path = +"/2/calls/calendar/link"
+
+        query = {}
+        unless provider.nil?
+          query["provider"] = provider.to_s
         end
-        unless expansions.nil?
-          query["expansions"] = expansions.is_a?(Array) ? expansions.map(&:to_s).join(",") : expansions.to_s
-        end
-        unless user_fields.nil?
-          query["user.fields"] = user_fields.is_a?(Array) ? user_fields.map(&:to_s).join(",") : user_fields.to_s
+        unless link_id.nil?
+          query["link_id"] = link_id.to_s
         end
 
         headers = {}
         @client.execute_request(
-          method: "GET",
+          method: "DELETE",
           path: path,
-          schemes: ["OAuth2UserToken", "UserToken"],
+          schemes: ["OAuth2UserToken"],
           query: query,
           headers: headers,
           binary_response: false
